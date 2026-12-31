@@ -1,0 +1,487 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>PRIMORDIAL - DEAD ZONE</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#050505;color:white;font-family:Arial}
+canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+#top{position:absolute;top:15px;left:15px;font-size:15px;text-shadow:0 2px 5px black}
+#ammo{position:absolute;bottom:25px;right:25px;font-size:25px;font-weight:bold}
+#cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:27px}
+#message{position:absolute;top:42%;width:100%;text-align:center;font-size:30px;font-weight:bold;text-shadow:0 3px 8px black}
+#start{position:fixed;z-index:10;inset:0;background:#080b0c;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px}
+.panel{max-width:400px}
+button{background:#a51e16;color:white;border:0;padding:16px 30px;font-size:18px;font-weight:bold;border-radius:6px}
+small{color:#aaa;line-height:2}
+</style>
+</head>
+<body>
+
+<div id="start">
+<div class="panel">
+<h1>PRIMORDIAL</h1>
+<h2>DEAD ZONE</h2>
+<p>LA NOTTE È APPENA INIZIATA.</p>
+<button id="play">ENTRA NELLA ZONA</button>
+<p><small>Collega il controller PS4 via Bluetooth.<br>
+Analogici: movimento e mira<br>
+R2: fuoco · X: ricarica · L3: corsa</small></p>
+</div>
+</div>
+
+<div id="hud">
+<div id="top">
+<div>ONDATA: <span id="wave">1</span></div>
+<div>PUNTI: <span id="score">0</span></div>
+<div>VITA: <span id="health">100</span></div>
+<div id="controller">CONTROLLER: IN ATTESA</div>
+</div>
+<div id="cross">+</div>
+<div id="ammo">12 / 60</div>
+<div id="message"></div>
+</div>
+
+<script type="module">
+import * as THREE from
+'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x080c10);
+scene.fog=new THREE.Fog(0x080c10,12,65);
+
+const camera=new THREE.PerspectiveCamera(
+75,innerWidth/innerHeight,0.1,100
+);
+
+camera.position.set(0,1.7,5);
+
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.shadowMap.enabled=true;
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0x9aaabb,0x151515,1.4));
+
+const light=new THREE.DirectionalLight(0xffffff,1.5);
+light.position.set(-5,12,5);
+scene.add(light);
+
+const ground=new THREE.Mesh(
+new THREE.PlaneGeometry(100,100),
+new THREE.MeshStandardMaterial({color:0x30332e})
+);
+ground.rotation.x=-Math.PI/2;
+scene.add(ground);
+
+const grid=new THREE.GridHelper(100,40,0x454545,0x292929);
+grid.position.y=0.01;
+scene.add(grid);
+
+// Illuminazione ambientale
+for(let i=0;i<8;i++){
+const lamp=new THREE.PointLight(0xffaa66,35,12);
+lamp.position.set(
+Math.sin(i*Math.PI/4)*15,4,
+Math.cos(i*Math.PI/4)*15
+);
+scene.add(lamp);
+}
+
+// Edifici e ostacoli
+const obstacles=[];
+
+function building(x,z,w,h,d){
+const mesh=new THREE.Mesh(
+new THREE.BoxGeometry(w,h,d),
+new THREE.MeshStandardMaterial({color:0x292d30})
+);
+mesh.position.set(x,h/2,z);
+scene.add(mesh);
+obstacles.push({x,z,w,d});
+}
+
+building(-13,0,3,7,30);
+building(13,0,3,7,30);
+building(0,-14,30,7,3);
+building(0,14,30,7,3);
+
+for(let i=0;i<10;i++){
+building(
+Math.random()*18-9,
+Math.random()*18-9,
+1.5,2,1.5
+);
+}
+
+// Giocatore
+const player={
+health:100,
+score:0,
+ammo:12,
+reserve:60,
+reloading:false,
+dead:false,
+speed:5,
+yaw:0,
+pitch:0
+};
+
+camera.rotation.order='YXZ';
+
+// Arma in prima persona
+const gun=new THREE.Group();
+
+const barrel=new THREE.Mesh(
+new THREE.BoxGeometry(.13,.13,.65),
+new THREE.MeshStandardMaterial({color:0x171717})
+);
+barrel.position.z=-.4;
+gun.add(barrel);
+
+const grip=new THREE.Mesh(
+new THREE.BoxGeometry(.13,.3,.16),
+new THREE.MeshStandardMaterial({color:0x383838})
+);
+grip.position.set(0,-.17,-.2);
+gun.add(grip);
+
+gun.position.set(.35,-.3,-.55);
+camera.add(gun);
+scene.add(camera);
+
+// Zombie
+const zombies=[];
+const zombieMaterial=new THREE.MeshStandardMaterial({
+color:0x526d45,roughness:1
+});
+
+function spawnZombie(){
+const group=new THREE.Group();
+
+const body=new THREE.Mesh(
+new THREE.BoxGeometry(.65,1,.4),
+zombieMaterial.clone()
+);
+body.position.y=.9;
+group.add(body);
+
+const head=new THREE.Mesh(
+new THREE.SphereGeometry(.28,12,12),
+new THREE.MeshStandardMaterial({color:0x81916a})
+);
+head.position.y=1.55;
+group.add(head);
+
+const eyeMat=new THREE.MeshBasicMaterial({color:0xff2222});
+
+for(let s of [-1,1]){
+const eye=new THREE.Mesh(
+new THREE.SphereGeometry(.045,8,8),eyeMat
+);
+eye.position.set(s*.1,1.58,-.24);
+group.add(eye);
+}
+
+let angle=Math.random()*Math.PI*2;
+let distance=20+Math.random()*12;
+
+group.position.set(
+Math.sin(angle)*distance,0,
+Math.cos(angle)*distance
+);
+
+scene.add(group);
+
+zombies.push({
+group,
+hp:3,
+speed:1.1+Math.random()*.5,
+attack:0
+});
+}
+
+// Ondate
+let wave=1;
+let waveSpawned=0;
+let waveTotal=5;
+let spawnTimer=0;
+
+function nextWave(){
+wave++;
+waveSpawned=0;
+waveTotal=5+wave*2;
+document.getElementById('wave').textContent=wave;
+document.getElementById('message').textContent=
+'ONDATA '+wave;
+setTimeout(()=>{
+document.getElementById('message').textContent='';
+},2000);
+}
+
+// Sparo
+const raycaster=new THREE.Raycaster();
+
+function shoot(){
+if(player.dead||player.reloading||player.ammo<=0)return;
+
+player.ammo--;
+updateHUD();
+
+raycaster.setFromCamera(new THREE.Vector2(0,0),camera);
+
+const targets=[];
+
+for(const z of zombies){
+z.group.traverse(obj=>{
+if(obj.isMesh)targets.push(obj);
+});
+}
+
+const hits=raycaster.intersectObjects(targets,false);
+
+if(hits.length){
+const target=hits[0].object;
+const zombie=zombies.find(z=>z.group===target.parent);
+
+if(zombie){
+zombie.hp--;
+if(zombie.hp<=0){
+scene.remove(zombie.group);
+zombies.splice(zombies.indexOf(zombie),1);
+player.score+=100;
+document.getElementById('score').textContent=player.score;
+}
+}
+}
+}
+
+function reload(){
+if(player.reloading||player.ammo===12||player.reserve<=0)return;
+
+player.reloading=true;
+
+setTimeout(()=>{
+const amount=Math.min(12-player.ammo,player.reserve);
+player.ammo+=amount;
+player.reserve-=amount;
+player.reloading=false;
+updateHUD();
+},1300);
+}
+
+function updateHUD(){
+document.getElementById('ammo').textContent=
+player.ammo+' / '+player.reserve;
+document.getElementById('health').textContent=
+Math.max(0,Math.floor(player.health));
+}
+
+// Collisioni
+function blocked(x,z){
+if(Math.abs(x)>14||Math.abs(z)>14)return true;
+
+for(const o of obstacles){
+if(Math.abs(x-o.x)<o.w/2+.5&&
+Math.abs(z-o.z)<o.d/2+.5)return true;
+}
+return false;
+}
+
+// Controller PS4
+let gamepad=null;
+let oldButtons=[];
+
+window.addEventListener('gamepadconnected',e=>{
+gamepad=e.gamepad;
+document.getElementById('controller').textContent=
+'CONTROLLER: COLLEGATO';
+});
+
+window.addEventListener('gamepaddisconnected',()=>{
+gamepad=null;
+document.getElementById('controller').textContent=
+'CONTROLLER: DISCONNESSO';
+});
+
+let mouseDown=false;
+
+renderer.domElement.addEventListener('click',()=>{
+if(!gamepad)renderer.domElement.requestPointerLock();
+});
+
+document.addEventListener('mousemove',e=>{
+if(document.pointerLockElement===renderer.domElement){
+player.yaw-=e.movementX*.002;
+player.pitch-=e.movementY*.002;
+}
+});
+
+document.addEventListener('mousedown',e=>{
+if(e.button===0)mouseDown=true;
+});
+document.addEventListener('mouseup',()=>mouseDown=false);
+
+let lastShot=0;
+
+function pressed(g,i){
+return g.buttons[i]?.pressed||false;
+}
+
+function gameControls(dt){
+let mx=0,mz=0;
+
+if(gamepad){
+const pads=navigator.getGamepads();
+const g=pads[gamepad.index];
+
+if(g){
+let lx=g.axes[0]||0;
+let ly=g.axes[1]||0;
+let rx=g.axes[2]||0;
+let ry=g.axes[3]||0;
+
+if(Math.abs(lx)>.15)mx=lx;
+if(Math.abs(ly)>.15)mz=ly;
+
+player.yaw-=rx*dt*2.5;
+player.pitch-=ry*dt*2.5;
+
+if(pressed(g,7)&&performance.now()-lastShot>200){
+shoot();
+lastShot=performance.now();
+}
+
+if(pressed(g,0)&&!oldButtons[0])reload();
+
+let sprint=pressed(g,10);
+player.speed=sprint?8:5;
+
+oldButtons=g.buttons.map(b=>b.pressed);
+}
+}
+
+if(mouseDown&&performance.now()-lastShot>200){
+shoot();
+lastShot=performance.now();
+}
+
+player.pitch=THREE.MathUtils.clamp(player.pitch,-1.3,1.3);
+
+camera.rotation.set(player.pitch,player.yaw,0);
+
+const forward=new THREE.Vector3(
+-Math.sin(player.yaw),0,-Math.cos(player.yaw)
+);
+
+const right=new THREE.Vector3(
+Math.cos(player.yaw),0,-Math.sin(player.yaw)
+);
+
+const movement=new THREE.Vector3();
+movement.addScaledVector(forward,-mz);
+movement.addScaledVector(right,mx);
+
+if(movement.length()>1)movement.normalize();
+
+const nx=camera.position.x+movement.x*player.speed*dt;
+const nz=camera.position.z+movement.z*player.speed*dt;
+
+if(!blocked(nx,camera.position.z))camera.position.x=nx;
+if(!blocked(camera.position.x,nz))camera.position.z=nz;
+}
+
+// Zombie AI
+function updateZombies(dt){
+for(const z of [...zombies]){
+const direction=new THREE.Vector3(
+camera.position.x-z.group.position.x,
+0,
+camera.position.z-z.group.position.z
+);
+
+const distance=direction.length();
+
+if(distance>1.3){
+direction.normalize();
+const nx=z.group.position.x+direction.x*z.speed*dt;
+const nz=z.group.position.z+direction.z*z.speed*dt;
+
+if(!blocked(nx,nz)){
+z.group.position.x=nx;
+z.group.position.z=nz;
+}
+
+z.group.lookAt(camera.position.x,0,camera.position.z);
+
+}else{
+z.attack-=dt;
+if(z.attack<=0){
+player.health-=10;
+z.attack=1.2;
+updateHUD();
+if(player.health<=0)gameOver();
+}
+}
+}
+}
+
+function gameOver(){
+player.dead=true;
+document.getElementById('message').textContent='GAME OVER';
+}
+
+// Avvio
+let running=false;
+let previous=performance.now();
+
+document.getElementById('play').addEventListener('click',()=>{
+document.getElementById('start').style.display='none';
+running=true;
+previous=performance.now();
+});
+
+function animate(now){
+requestAnimationFrame(animate);
+
+const dt=Math.min((now-previous)/1000,.05);
+previous=now;
+
+if(running&&!player.dead){
+gameControls(dt);
+updateZombies(dt);
+
+spawnTimer-=dt;
+
+if(spawnTimer<=0&&waveSpawned<waveTotal){
+spawnZombie();
+waveSpawned++;
+spawnTimer=1.5;
+}
+
+if(waveSpawned>=waveTotal&&zombies.length===0){
+nextWave();
+}
+
+}
+
+renderer.render(scene,camera);
+}
+
+requestAnimationFrame(animate);
+
+window.addEventListener('resize',()=>{
+camera.aspect=innerWidth/innerHeight;
+camera.updateProjectionMatrix();
+renderer.setSize(innerWidth,innerHeight);
+});
+
+updateHUD();
+</script>
+</body>
+</html>

@@ -1108,8 +1108,9 @@ window.addEventListener("keyup",e=>{
  keys[e.code]=false;
 });
 
-renderer.domElement.addEventListener("click",()=>{
- if(running&&document.pointerLockElement!==renderer.domElement&&
+document.addEventListener("click",()=>{
+ if(running && renderer &&
+    document.pointerLockElement!==renderer.domElement &&
     window.matchMedia("(pointer:fine)").matches){
   renderer.domElement.requestPointerLock?.();
  }
@@ -1183,16 +1184,18 @@ let lookPointer=null;
 let previousLookX=0;
 let previousLookY=0;
 
-renderer.domElement.addEventListener("pointerdown",e=>{
- if(e.pointerType==="touch"){
+document.addEventListener("pointerdown",e=>{
+ if(renderer && e.target===renderer.domElement &&
+    e.pointerType==="touch"){
   lookPointer=e.pointerId;
   previousLookX=e.clientX;
   previousLookY=e.clientY;
  }
 });
 
-renderer.domElement.addEventListener("pointermove",e=>{
- if(e.pointerType==="touch"&&e.pointerId===lookPointer&&running){
+document.addEventListener("pointermove",e=>{
+ if(renderer && e.pointerType==="touch" &&
+    e.pointerId===lookPointer && running){
   const dx=e.clientX-previousLookX;
   const dy=e.clientY-previousLookY;
   yaw-=dx*0.004;
@@ -1206,8 +1209,8 @@ renderer.domElement.addEventListener("pointermove",e=>{
 function stopLook(e){
  if(e.pointerId===lookPointer)lookPointer=null;
 }
-renderer.domElement.addEventListener("pointerup",stopLook);
-renderer.domElement.addEventListener("pointercancel",stopLook);
+document.addEventListener("pointerup",stopLook);
+document.addEventListener("pointercancel",stopLook);
 
 /* =====================================================
    25. PULSANTI TOUCH

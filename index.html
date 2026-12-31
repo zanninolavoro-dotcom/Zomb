@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#05070b">
+<title>PRIMORDIAL - DEAD ZONE 3.1</title>
+
+<style>
+*{box-sizing:border-box}
+html,body{
+ margin:0;width:100%;height:100%;overflow:hidden;
+ background:#05070b;color:#fff;font-family:Arial,sans-serif;
+ touch-action:none;user-select:none
+}
+canvas{display:block}
+#hud{
+ position:fixed;inset:0;pointer-events:none;z-index:5;
+ text-shadow:0 2px 4px #000
+}
+#topbar{
+ position:absolute;top:12px;left:12px;right:12px;
+ display:flex;justify-content:space-between;align-items:flex-start;
+ font-weight:bold;font-size:13px
+}
+.panel{
+ background:#080d14dd;border:1px solid #536575;
+ border-radius:8px;padding:8px 11px;
+ box-shadow:0 0 15px #0008
+}
+#health{color:#ff6464}
+#ammo{color:#ffe28a;text-align:right}
+#crosshair{
+ position:absolute;left:50%;top:50%;
+ width:24px;height:24px;transform:translate(-50%,-50%)
+}
+#crosshair:before,#crosshair:after{
+ content:"";position:absolute;background:#d9faff;
+ box-shadow:0 0 5px #00d9ff
+}
+#crosshair:before{width:2px;height:22px;left:11px;top:1px}
+#crosshair:after{height:2px;width:22px;left:1px;top:11px}
+#message{
+ position:absolute;top:24%;left:50%;transform:translateX(-50%);
+ color:#ffb1a2;font-size:20px;font-weight:bold;text-align:center;
+ width:90%;letter-spacing:2px
+}
+#bottom{
+ position:absolute;bottom:12px;left:12px;right:12px;
+ display:flex;justify-content:space-between;align-items:end
+}
+#status{font-size:12px;color:#b9c9d4}
+#startScreen{
+ position:fixed;inset:0;z-index:20;
+ display:flex;align-items:center;justify-content:center;
+ background:radial-gradient(ellipse at center,#18212a 0%,#080b10 65%,#020305 100%);
+ padding:20px;text-align:center
+}
+#startBox{max-width:460px;width:100%}
+#logo{
+ font-size:clamp(34px,10vw,62px);font-weight:900;
+ letter-spacing:5px;color:#e8f5ff;
+ text-shadow:0 0 12px #00bfff,0 0 35px #006a9b;
+ margin-bottom:4px
+}
+#subtitle{color:#e45d4d;letter-spacing:5px;font-size:13px;margin-bottom:28px}
+#startText{color:#aab8c5;font-size:14px;line-height:1.6;margin:18px 0}
+#startBtn{
+ pointer-events:auto;border:1px solid #ff705d;
+ background:linear-gradient(135deg,#9e241c,#3a1010);
+ color:white;padding:17px 25px;border-radius:6px;
+ font-size:16px;font-weight:bold;letter-spacing:2px;
+ width:100%;max-width:300px;box-shadow:0 0 22px #a22b2470
+}
+#startBtn:active{transform:scale(.97)}
+#loading{font-size:12px;color:#8da5b5;margin-top:15px;min-height:18px}
+#touchControls{
+ position:fixed;inset:0;z-index:10;pointer-events:none;display:none
+}
+.touchBtn{
+ pointer-events:auto;position:absolute;border:1px solid #ffffff70;
+ background:#15202b99;color:white;border-radius:50%;
+ width:62px;height:62px;font-weight:bold;font-size:12px;
+ display:flex;align-items:center;justify-content:center;
+ box-shadow:0 0 10px #0008
+}
+#fireBtn{right:22px;bottom:100px;width:76px;height:76px;background:#79231dcc}
+#aimBtn{right:105px;bottom:32px}
+#jumpBtn{right:22px;bottom:22px}
+#reloadBtn{right:105px;bottom:112px}
+#crouchBtn{right:190px;bottom:32px}
+#stickArea{
+ pointer-events:auto;position:absolute;left:18px;bottom:28px;
+ width:130px;height:130px;border-radius:50%;
+ background:#17222b88;border:1px solid #ffffff55
+}
+#stick{
+ position:absolute;width:54px;height:54px;left:38px;top:38px;
+ border-radius:50%;background:#a9c5d477;border:1px solid #fff9
+}
+@media(pointer:coarse){#touchControls{display:block}}
+</style>
+</head>
+
+<body>
+<div id="startScreen">
+ <div id="startBox">
+  <div id="logo">PRIMORDIAL</div>
+  <div id="subtitle">DEAD ZONE · APOCALYPSE</div>
+  <div id="startText">
+   La città è caduta.<br>
+   Le strade sono invase.<br>
+   Sopravvivi alle ondate e scopri cosa si nasconde nella zona morta.
+  </div>
+  <button id="startBtn">ENTRA NELLA ZONA</button>
+  <div id="loading">In attesa del sistema...</div>
+ </div>
+</div>
+
+<div id="hud">
+ <div id="topbar">
+  <div class="panel">
+   <div id="health">VITA: 100</div>
+   <div id="wave">ONDATA: 1</div>
+   <div id="score">PUNTI: 0</div>
+  </div>
+  <div class="panel" id="ammo">
+   <div id="ammoNow">12 / 60</div>
+   <div>AMMUNIZIONI</div>
+  </div>
+ </div>
+ <div id="crosshair"></div>
+ <div id="message"></div>
+ <div id="bottom">
+  <div class="panel" id="status">SISTEMA PRONTO</div>
+  <div class="panel">PRIMORDIAL 3.1</div>
+ </div>
+</div>
+
+<div id="touchControls">
+ <div id="stickArea"><div id="stick"></div></div>
+ <button class="touchBtn" id="fireBtn">FUOCO</button>
+ <button class="touchBtn" id="aimBtn">MIRA</button>
+ <button class="touchBtn" id="jumpBtn">SALTO</button>
+ <button class="touchBtn" id="reloadBtn">RICARICA</button>
+ <button class="touchBtn" id="crouchBtn">GIÙ</button>
+</div>
+
+<script>
+"use strict";
+
+/* =====================================================
+   1. CARICAMENTO THREE.JS CON CDN DI RISERVA
+===================================================== */
+let THREE=null;
+let gameStarted=false;
+let gameReady=false;
+let animationId=0;
+
+function loadThree(url){
+ return new Promise((resolve,reject)=>{
+  const s=document.createElement("script");
+  s.src=url;
+  s.onload=()=>window.THREE?resolve(window.THREE):reject(new Error("Three.js non disponibile"));
+  s.onerror=()=>reject(new Error("Caricamento CDN fallito"));
+  document.head.appendChild(s);
+ });
+}
+
+async function ensureThree(){
+ const urls=[
+  "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.min.js",
+  "https://unpkg.com/three@0.170.0/build/three.min.js"
+ ];
+ let lastError=null;
+ for(const url of urls){
+  try{return await loadThree(url)}
+  catch(e){lastError=e}
+ }
+ throw lastError||new Error("Impossibile caricare Three.js");
+}
+
+/* =====================================================
+   2. VARIABILI PRINCIPALI
+===================================================== */
+let scene,camera,renderer,clock;
+let player,weapon,weaponGroup;
+let zombies=[];
+let buildings=[];
+let obstacles=[];
+let particles=[];
+let keys={};
+let raycaster;
+let running=false;
+let gameOver=false;
+let wave=1;
+let score=0;
+let waveTotal=0;
+let waveSpawned=0;
+let waveKilled=0;
+let spawnTimer=0;
+let reloadTimer=0;
+let damageFlash=0;
+let recoil=0;
+let aiming=false;
+let crouching=false;
+let firing=false;
+let jumpVelocity=0;
+let onGround=true;
+let playerSpeed=7.5;
+let yaw=0;
+let pitch=0;
+let lastShot=0;
+let gamepadIndex=null;
+let audioContext=null;
+let touchMove={x:0,y:0};
+let touchLook={x:0,y:0};
+let touchLookActive=false;
+
+const state={
+ health:100,
+ ammo:12,
+ reserve:60,
+ score:0
+};
+
+const CONFIG={
+ playerHeight:1.7,
+ normalSpeed:7.5,
+ runSpeed:12,
+ aimSpeed:0.65,
+ zombieSpeed:1.45,
+ zombieDamage:8,
+ shotDamage:1,
+ magazine:12,
+ reloadTime:1.3,
+ spawnDistance:32,
+ arenaLimit:85
+};
+
+const ui={
+ start:document.getElementById("startScreen"),
+ startBtn:document.getElementById("startBtn"),
+ loading:document.getElementById("loading"),
+ health:document.getElementById("health"),
+ wave:document.getElementById("wave"),
+ score:document.getElementById("score"),
+ ammo:document.getElementById("ammoNow"),
+ message:document.getElementById("message"),
+ status:document.getElementById("status"),
+ crosshair:document.getElementById("crosshair")
+};
+
+/* =====================================================
+   3. AVVIO MOTORE 3D E CREAZIONE SCENA
+===================================================== */
+function init3D(){
+ scene=new THREE.Scene();
+ scene.background=new THREE.Color(0x080d13);
+ scene.fog=new THREE.FogExp2(0x080d13,0.012);
+
+ camera=new THREE.PerspectiveCamera(
+  75,window.innerWidth/window.innerHeight,0.1,220
+ );
+ camera.position.set(0,CONFIG.playerHeight,8);
+ camera.rotation.order="YXZ";
+
+ renderer=new THREE.WebGLRenderer({
+  antialias:true,
+  powerPreference:"high-performance"
+ });
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.7));
+ renderer.setSize(window.innerWidth,window.innerHeight);
+ renderer.shadowMap.enabled=true;
+ renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ renderer.outputColorSpace=THREE.SRGBColorSpace;
+ document.body.appendChild(renderer.domElement);
+
+ clock=new THREE.Clock();
+ raycaster=new THREE.Raycaster();
+
+ const hemi=new THREE.HemisphereLight(0x9dbbd1,0x15100d,1.45);
+ scene.add(hemi);
+
+ const moon=new THREE.DirectionalLight(0x9db9d0,1.7);
+ moon.position.set(-25,40,20);
+ moon.castShadow=true;
+ moon.shadow.mapSize.set(1024,1024);
+ moon.shadow.camera.left=-55;
+ moon.shadow.camera.right=55;
+ moon.shadow.camera.top=55;
+ moon.shadow.camera.bottom=-55;
+ scene.add(moon);
+
+ const redLight=new THREE.PointLight(0xff351c,3,35);
+ redLight.position.set(8,5,-12);
+ scene.add(redLight);
+
+ createGround();
+ createCity();
+ createStreetProps();
+ createPlayer();
+ createWeapon();
+
+ window.addEventListener("resize",onResize);
+}
+
+/* =====================================================
+   4. TERRENO E STRADE
+===================================================== */
+function createGround(){
+ const ground=new THREE.Mesh(
+  new THREE.PlaneGeometry(190,190),
+  new THREE.MeshStandardMaterial({
+   color:0x252a2d,roughness:1
+  })
+ );
+ ground.rotation.x=-Math.PI/2;
+ ground.position.y=-0.08;
+ ground.receiveShadow=true;
+ scene.add(ground);
+
+ const roadMat=new THREE.MeshStandardMaterial({
+  color:0x111619,roughness:0.95
+ });
+
+ const road1=new THREE.Mesh(new THREE.PlaneGeometry(18,190),roadMat);
+ road1.rotation.x=-Math.PI/2;
+ road1.position.y=-0.045;
+ scene.add(road1);
+
+ const road2=new THREE.Mesh(new THREE.PlaneGeometry(190,16),roadMat);
+ road2.rotation.x=-Math.PI/2;
+ road2.position.y=-0.04;
+ scene.add(road2);
+
+ const lineMat=new THREE.MeshBasicMaterial({color:0x9b8e63});
+ for(let z=-85;z<90;z+=12){
+  const line=new THREE.Mesh(new THREE.PlaneGeometry(0.18,5),lineMat);
+  line.rotation.x=-Math.PI/2;
+  line.position.set(0,0.005,z);
+  scene.add(line);
+ }
+}
+
+/* =====================================================
+   5. EDIFICI DELLA CITTÀ
+===================================================== */
+function createBuilding(x,z,w,h,d){
+ const group=new THREE.Group();
+ const colors=[0x343b40,0x414044,0x292f34,0x4a4540];
+ const mat=new THREE.MeshStandardMaterial({
+  color:colors[Math.floor(Math.random()*colors.length)],
+  roughness:0.95
+ });
+
+ const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+ body.position.y=h/2;
+ body.castShadow=true;
+ body.receiveShadow=true;
+ group.add(body);
+
+ const windowMat=new THREE.MeshStandardMaterial({
+  color:0x18232a,emissive:0x172b35,emissiveIntensity:0.45
+ });
+ const rows=Math.max(1,Math.floor(h/3));
+ const cols=Math.max(1,Math.floor(w/2.5));
+
+ for(let r=0;r<rows;r++){
+  for(let c=0;c<cols;c++){
+   const win=new THREE.Mesh(
+    new THREE.BoxGeometry(0.75,0.95,0.06),windowMat
+   );
+   win.position.set(
+    -w/2+1.3+c*2.2,
+    1.8+r*2.6,
+    d/2+0.035
+   );
+   group.add(win);
+  }
+ }
+
+ group.position.set(x,0,z);
+ scene.add(group);
+ buildings.push({
+  x,z,w,d,minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2
+ });
+}
+
+/* =====================================================
+   6. QUARTIERE E DETTAGLI URBANI
+===================================================== */
+function createCity(){
+ const layout=[
+  [-19,-22,13,13,12],[-25,3,12,17,13],
+  [21,-23,14,20,13],[27,4,12,14,12],
+  [-21,28,14,12,12],[23,29,13,16,12],
+  [-43,-17,13,18,14],[43,-16,14,15,13],
+  [-43,20,12,14,13],[44,23,14,20,13],
+  [-61,-40,15,18,15],[61,-42,15,22,15],
+  [-62,42,15,17,15],[62,43,15,20,15]
+ ];
+ layout.forEach(a=>createBuilding(...a));
+}
+
+function createStreetProps(){
+ const crateMat=new THREE.MeshStandardMaterial({color:0x51402c});
+ for(let i=0;i<24;i++){
+  const x=(Math.random()-0.5)*75;
+  const z=(Math.random()-0.5)*75;
+  if(Math.abs(x)<11||Math.abs(z)<10)continue;
+  const crate=new THREE.Mesh(
+   new THREE.BoxGeometry(1.3,1.1,1.3),crateMat
+  );
+  crate.position.set(x,0.55,z);
+  crate.rotation.y=Math.random()*Math.PI;
+  crate.castShadow=true;
+  crate.receiveShadow=true;
+  scene.add(crate);
+  obstacles.push({x,z,radius:1.1});
+ }
+
+ const carMat=new THREE.MeshStandardMaterial({color:0x303b42,metalness:0.45,roughness:0.65});
+ const wheelMat=new THREE.MeshStandardMaterial({color:0x090b0c});
+ for(const p of [[-8,-18],[9,18],[-13,39],[14,-42]]){
+  const car=new THREE.Group();
+  const base=new THREE.Mesh(new THREE.BoxGeometry(2.2,0.8,4.4),carMat);
+  base.position.y=0.8;car.add(base);
+  const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.8,0.75,2),carMat);
+  cabin.position.set(0,1.5,-0.15);car.add(cabin);
+  for(const wx of [-1.12,1.12]){
+   for(const wz of [-1.4,1.4]){
+    const wheel=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.42,0.22,12),wheelMat);
+    wheel.rotation.z=Math.PI/2;
+    wheel.position.set(wx,0.45,wz);
+    car.add(wheel);
+   }
+  }
+  car.position.set(p[0],0,p[1]);
+  car.rotation.y=Math.random()*Math.PI;
+  scene.add(car);
+  obstacles.push({x:p[0],z:p[1],radius:2.7});
+ }
+}
+
+/* =====================================================
+   7. GIOCATORE E ARMA
+===================================================== */
+function createPlayer(){
+ player={
+  position:camera.position,
+  velocity:new THREE.Vector3(),
+  grounded:true
+ };
+}
+
+function createWeapon(){
+ weaponGroup=new THREE.Group();
+
+ const metal=new THREE.MeshStandardMaterial({
+  color:0x242b31,metalness:0.8,roughness:0.3
+ });
+ const gripMat=new THREE.MeshStandardMaterial({color:0x111315});
+
+ const body=new THREE.Mesh(new THREE.BoxGeometry(0.18,0.19,0.65),metal);
+ body.position.set(0,0,-0.35);
+ weaponGroup.add(body);
+
+ const barrel=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.045,0.5,12),metal);
+ barrel.rotation.x=Math.PI/2;
+ barrel.position.set(0,0.02,-0.88);
+ weaponGroup.add(barrel);
+
+ const grip=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.25,0.16),gripMat);
+ grip.position.set(0,-0.19,-0.24);
+ weaponGroup.add(grip);
+
+ weaponGroup.position.set(0.32,-0.28,-0.48);
+ camera.add(weaponGroup);
+ scene.add(camera);
+ weapon=weaponGroup;
+}
+
+function onResize(){
+ if(!camera||!renderer)return;
+ camera.aspect=window.innerWidth/window.innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(window.innerWidth,window.innerHeight);
+}
+
+/* =====================================================
+   8. CREAZIONE ZOMBIE 3D
+===================================================== */
+function createZombieMesh(){
+ const z=new THREE.Group();
+
+ const skin=new THREE.MeshStandardMaterial({
+  color:0x637b55,roughness:0.95
+ });
+ const dark=new THREE.MeshStandardMaterial({
+  color:0x252b25,roughness:1
+ });
+ const eyeMat=new THREE.MeshBasicMaterial({color:0xff2415});
+
+ const torso=new THREE.Mesh(
+  new THREE.BoxGeometry(0.65,0.9,0.35),dark
+ );
+ torso.position.y=1.15;
+ torso.castShadow=true;
+ z.add(torso);
+
+ const head=new THREE.Mesh(
+  new THREE.SphereGeometry(0.28,12,10),skin
+ );
+ head.position.set(0,1.8,0);
+ head.castShadow=true;
+ z.add(head);
+
+ for(const x of [-0.11,0.11]){
+  const eye=new THREE.Mesh(
+   new THREE.SphereGeometry(0.035,8,8),eyeMat
+  );
+  eye.position.set(x,1.84,-0.245);
+  z.add(eye);
+ }
+
+ const armParts=[];
+ for(const side of [-1,1]){
+  const arm=new THREE.Group();
+  arm.position.set(side*0.42,1.45,0);
+  const upper=new THREE.Mesh(
+   new THREE.BoxGeometry(0.19,0.58,0.2),skin
+  );
+  upper.position.y=-0.27;
+  arm.add(upper);
+  const hand=new THREE.Mesh(
+   new THREE.SphereGeometry(0.12,8,8),skin
+  );
+  hand.position.y=-0.59;
+  arm.add(hand);
+  z.add(arm);
+  armParts.push(arm);
+ }
+
+ const legParts=[];
+ for(const side of [-1,1]){
+  const leg=new THREE.Group();
+  leg.position.set(side*0.19,0.75,0);
+  const part=new THREE.Mesh(
+   new THREE.BoxGeometry(0.23,0.72,0.25),dark
+  );
+  part.position.y=-0.35;
+  leg.add(part);
+  z.add(leg);
+  legParts.push(leg);
+ }
+
+ return {group:z,armParts,legParts,head,torso};
+}
+
+/* =====================================================
+   9. GENERAZIONE ZOMBIE
+===================================================== */
+function spawnZombie(){
+ if(!scene||gameOver)return;
+
+ const angle=Math.random()*Math.PI*2;
+ const distance=CONFIG.spawnDistance+Math.random()*12;
+ const x=camera.position.x+Math.cos(angle)*distance;
+ const zpos=camera.position.z+Math.sin(angle)*distance;
+
+ const model=createZombieMesh();
+ model.group.position.set(x,0,zpos);
+ scene.add(model.group);
+
+ zombies.push({
+  group:model.group,
+  arms:model.armParts,
+  legs:model.legParts,
+  head:model.head,
+  torso:model.torso,
+  hp:3,
+  speed:CONFIG.zombieSpeed*(0.8+Math.random()*0.5),
+  attackCooldown:0,
+  anim:Math.random()*6,
+  dead:false
+ });
+}
+
+/* =====================================================
+   10. AGGIORNAMENTO ZOMBIE E INSEGUIMENTO
+===================================================== */
+function updateZombies(dt){
+ for(let i=zombies.length-1;i>=0;i--){
+  const z=zombies[i];
+  if(z.dead)continue;
+
+  const dx=camera.position.x-z.group.position.x;
+  const dz=camera.position.z-z.group.position.z;
+  const distance=Math.sqrt(dx*dx+dz*dz);
+
+  z.anim+=dt*6;
+
+  z.legs[0].rotation.x=Math.sin(z.anim)*0.65;
+  z.legs[1].rotation.x=-Math.sin(z.anim)*0.65;
+  z.arms[0].rotation.x=-0.7+Math.sin(z.anim+1)*0.35;
+  z.arms[1].rotation.x=-0.7-Math.sin(z.anim+1)*0.35;
+  z.group.position.y=Math.abs(Math.sin(z.anim))*0.035;
+
+  if(distance>1.45){
+   const inv=1/Math.max(distance,0.001);
+   const vx=dx*inv;
+   const vz=dz*inv;
+
+   z.group.position.x+=vx*z.speed*dt;
+   z.group.position.z+=vz*z.speed*dt;
+   z.group.rotation.y=Math.atan2(vx,vz);
+  }else{
+   z.attackCooldown-=dt;
+   if(z.attackCooldown<=0){
+    z.attackCooldown=1.05;
+    damagePlayer(CONFIG.zombieDamage);
+   }
+  }
+
+  /* Evita che gli zombie si accumulino nello stesso punto */
+  for(let j=0;j<zombies.length;j++){
+   if(i===j||zombies[j].dead)continue;
+   const other=zombies[j].group.position;
+   const sx=z.group.position.x-other.x;
+   const sz=z.group.position.z-other.z;
+   const sd=Math.sqrt(sx*sx+sz*sz);
+   if(sd>0&&sd<0.8){
+    z.group.position.x+=(sx/sd)*dt*0.65;
+    z.group.position.z+=(sz/sd)*dt*0.65;
+   }
+  }
+ }
+}
+
+/* =====================================================
+   11. SPARO E RAYCAST
+===================================================== */
+function shoot(){
+ if(!running||gameOver||reloadTimer>0)return;
+ if(state.ammo<=0){
+  showMessage("RICARICA!");
+  return;
+ }
+
+ const now=performance.now();
+ if(now-lastShot<180)return;
+ lastShot=now;
+
+ state.ammo--;
+ recoil=0.09;
+ updateHUD();
+ playShotSound();
+
+ raycaster.setFromCamera(new THREE.Vector2(0,0),camera);
+ const targets=[];
+ zombies.forEach(z=>{
+  if(!z.dead){
+   z.group.traverse(obj=>{
+    if(obj.isMesh)targets.push({mesh:obj,zombie:z});
+   });
+  }
+ });
+
+ const hits=raycaster.intersectObjects(
+  targets.map(t=>t.mesh),false
+ );
+
+ if(hits.length){
+  const hit=hits[0];
+  const target=targets.find(t=>t.mesh===hit.object);
+  if(target){
+   damageZombie(target.zombie,1,hit.point);
+  }
+ }
+}
+
+/* =====================================================
+   12. DANNO E MORTE ZOMBIE
+===================================================== */
+function damageZombie(z,amount,point){
+ if(!z||z.dead)return;
+ z.hp-=amount;
+ z.group.traverse(obj=>{
+  if(obj.isMesh&&obj.material&&obj.material.emissive){
+   obj.material.emissive.setHex(0x441111);
+   setTimeout(()=>{
+    if(obj.material)obj.material.emissive.setHex(0x000000);
+   },90);
+  }
+ });
+
+ createHitEffect(point);
+
+ if(z.hp<=0){
+  z.dead=true;
+  score+=100;
+  waveKilled++;
+  state.score=score;
+  updateHUD();
+
+  z.group.rotation.z=0.9;
+  z.group.position.y=-0.25;
+
+  setTimeout(()=>{
+   if(z.group.parent)scene.remove(z.group);
+   const index=zombies.indexOf(z);
+   if(index!==-1)zombies.splice(index,1);
+  },650);
+
+  showMessage("+100");
+ }
+}
+
+function createHitEffect(point){
+ if(!point)return;
+ const material=new THREE.MeshBasicMaterial({
+  color:0xff3825,transparent:true,opacity:0.9
+ });
+ const mesh=new THREE.Mesh(
+  new THREE.SphereGeometry(0.08,6,6),material
+ );
+ mesh.position.copy(point);
+ scene.add(mesh);
+ particles.push({mesh,life:0.25});
+}
+
+/* =====================================================
+   13. EFFETTI E AUDIO
+===================================================== */
+function playShotSound(){
+ try{
+  if(!audioContext){
+   audioContext=new (window.AudioContext||window.webkitAudioContext)();
+  }
+  if(audioContext.state==="suspended")audioContext.resume();
+
+  const osc=audioContext.createOscillator();
+  const gain=audioContext.createGain();
+  osc.type="sawtooth";
+  osc.frequency.setValueAtTime(115,audioContext.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(
+   38,audioContext.currentTime+0.12
+  );
+  gain.gain.setValueAtTime(0.16,audioContext.currentTime);
+  gain.gain.exponentialRampToValueAtTime(
+   0.001,audioContext.currentTime+0.15
+  );
+  osc.connect(gain);
+  gain.connect(audioContext.destination);
+  osc.start();
+  osc.stop(audioContext.currentTime+0.16);
+ }catch(e){}
+}
+
+function playReloadSound(){
+ try{
+  if(!audioContext)return;
+  const osc=audioContext.createOscillator();
+  const gain=audioContext.createGain();
+  osc.type="square";
+  osc.frequency.value=240;
+  gain.gain.value=0.035;
+  osc.connect(gain);
+  gain.connect(audioContext.destination);
+  osc.start();
+  osc.stop(audioContext.currentTime+0.08);
+ }catch(e){}
+}
+
+/* =====================================================
+   14. VITA DEL GIOCATORE
+===================================================== */
+function damagePlayer(amount){
+ if(gameOver||!running)return;
+ state.health=Math.max(0,state.health-amount);
+ damageFlash=0.25;
+ updateHUD();
+
+ if(state.health<=0){
+  endGame();
+ }
+}
+
+function endGame(){
+ gameOver=true;
+ running=false;
+ showMessage("SEI CADUTO");
+ ui.status.textContent="MISSIONE FALLITA";
+ setTimeout(()=>{
+  ui.start.style.display="flex";
+  ui.startBtn.textContent="RIPROVA";
+  ui.loading.textContent="Punteggio finale: "+score;
+ },1300);
+}
+
+/* =====================================================
+   15. RICARICA
+===================================================== */
+function reload(){
+ if(!running||gameOver||reloadTimer>0)return;
+ if(state.ammo>=CONFIG.magazine||state.reserve<=0)return;
+
+ reloadTimer=CONFIG.reloadTime;
+ showMessage("RICARICA...");
+ playReloadSound();
+}
+
+function updateReload(dt){
+ if(reloadTimer<=0)return;
+ reloadTimer-=dt;
+ if(reloadTimer<=0){
+  const needed=CONFIG.magazine-state.ammo;
+  const amount=Math.min(needed,state.reserve);
+  state.ammo+=amount;
+  state.reserve-=amount;
+  updateHUD();
+  showMessage("PRONTO");
+ }
+}
+
+/* =====================================================
+   16. SISTEMA ONDATE
+===================================================== */
+function startWave(){
+ waveTotal=5+(wave-1)*2;
+ waveSpawned=0;
+ waveKilled=0;
+ spawnTimer=1;
+ showMessage("ONDATA "+wave);
+ updateHUD();
+}
+
+function updateWaves(dt){
+ if(!running||gameOver)return;
+
+ if(waveSpawned<waveTotal){
+  spawnTimer-=dt;
+  if(spawnTimer<=0){
+   spawnZombie();
+   waveSpawned++;
+   spawnTimer=Math.max(0.7,2.1-wave*0.08);
+  }
+ }
+
+ if(waveSpawned>=waveTotal&&zombies.length===0){
+  wave++;
+  state.health=Math.min(100,state.health+10);
+  state.reserve+=12;
+  state.ammo=CONFIG.magazine;
+  updateHUD();
+  startWave();
+ }
+}
+
+/* =====================================================
+   17. AGGIORNAMENTO HUD
+===================================================== */
+function updateHUD(){
+ ui.health.textContent="VITA: "+state.health;
+ ui.wave.textContent="ONDATA: "+wave;
+ ui.score.textContent="PUNTI: "+score;
+ ui.ammo.textContent=state.ammo+" / "+state.reserve;
+}
+
+let messageTimer=null;
+function showMessage(msg){
+ ui.message.textContent=msg;
+ if(messageTimer)clearTimeout(messageTimer);
+ messageTimer=setTimeout(()=>{
+  ui.message.textContent="";
+ },950);
+                                 }
+
+/* =====================================================
+   18. COLLISIONI CON EDIFICI E OSTACOLI
+===================================================== */
+function collides(x,z,radius=0.55){
+ for(const b of buildings){
+  if(
+   x+radius>b.minX&&x-radius<b.maxX&&
+   z+radius>b.minZ&&z-radius<b.maxZ
+  )return true;
+ }
+
+ for(const o of obstacles){
+  const dx=x-o.x,dz=z-o.z;
+  if(dx*dx+dz*dz<(o.radius+radius)*(o.radius+radius)){
+   return true;
+  }
+ }
+ return false;
+}
+
+/* =====================================================
+   19. MOVIMENTO DEL GIOCATORE
+===================================================== */
+function movePlayer(dx,dz){
+ const oldX=camera.position.x;
+ const oldZ=camera.position.z;
+
+ const newX=oldX+dx;
+ const newZ=oldZ+dz;
+
+ if(!collides(newX,oldZ))camera.position.x=newX;
+ if(!collides(camera.position.x,newZ))camera.position.z=newZ;
+
+ camera.position.x=THREE.MathUtils.clamp(
+  camera.position.x,-CONFIG.arenaLimit,CONFIG.arenaLimit
+ );
+ camera.position.z=THREE.MathUtils.clamp(
+  camera.position.z,-CONFIG.arenaLimit,CONFIG.arenaLimit
+ );
+}
+
+function updateMovement(dt){
+ let forward=0,side=0;
+
+ if(keys.KeyW||keys.ArrowUp)forward+=1;
+ if(keys.KeyS||keys.ArrowDown)forward-=1;
+ if(keys.KeyA||keys.ArrowLeft)side-=1;
+ if(keys.KeyD||keys.ArrowRight)side+=1;
+
+ forward+=touchMove.y;
+ side+=touchMove.x;
+
+ let speed=CONFIG.normalSpeed;
+ if(keys.ShiftLeft||keys.ShiftRight)speed=CONFIG.runSpeed;
+ if(crouching)speed*=0.48;
+ if(aiming)speed*=CONFIG.aimSpeed;
+
+ const length=Math.hypot(forward,side);
+ if(length>1){forward/=length;side/=length;}
+
+ const sin=Math.sin(yaw);
+ const cos=Math.cos(yaw);
+
+ const dx=(side*cos-forward*sin)*speed*dt;
+ const dz=(side*sin+forward*cos)*speed*dt;
+
+ movePlayer(dx,dz);
+
+ /* Gravità e salto */
+ if(!onGround){
+  jumpVelocity-=19*dt;
+  camera.position.y+=jumpVelocity*dt;
+
+  if(camera.position.y<=CONFIG.playerHeight){
+   camera.position.y=CONFIG.playerHeight;
+   jumpVelocity=0;
+   onGround=true;
+  }
+ }
+}
+
+/* =====================================================
+   20. SALTO E ACCOVACCIAMENTO
+===================================================== */
+function jump(){
+ if(!running||gameOver||!onGround)return;
+ onGround=false;
+ jumpVelocity=7.2;
+}
+
+function toggleCrouch(){
+ crouching=!crouching;
+ camera.position.y=crouching?1.15:CONFIG.playerHeight;
+}
+
+/* =====================================================
+   21. CONTROLLER PS4 / GAMEPAD
+===================================================== */
+function gameControls(dt){
+ const pads=navigator.getGamepads?navigator.getGamepads():[];
+ let g=null;
+
+ if(gamepadIndex!==null)g=pads[gamepadIndex];
+ if(!g){
+  for(let i=0;i<pads.length;i++){
+   if(pads[i]){
+    g=pads[i];
+    gamepadIndex=i;
+    break;
+   }
+  }
+ }
+ if(!g)return;
+
+ const axis=(n)=>Math.abs(g.axes[n]||0)>0.15?g.axes[n]:0;
+ const leftX=axis(0);
+ const leftY=axis(1);
+ const rightX=axis(2);
+ const rightY=axis(3);
+
+ touchMove.x=leftX;
+ touchMove.y=-leftY;
+
+ yaw-=rightX*2.3*dt;
+ pitch-=rightY*1.8*dt;
+ pitch=THREE.MathUtils.clamp(pitch,-1.25,1.25);
+
+ /* R2: fuoco */
+ if(g.buttons[7]&&g.buttons[7].pressed)shoot();
+
+ /* L2: mira */
+ aiming=!!(g.buttons[6]&&g.buttons[6].pressed);
+
+ /* X: salto */
+ if(g.buttons[0]&&g.buttons[0].pressed&&!gameControls.lastJump){
+  jump();
+ }
+ gameControls.lastJump=!!(g.buttons[0]&&g.buttons[0].pressed);
+
+ /* Quadrato: ricarica */
+ if(g.buttons[2]&&g.buttons[2].pressed&&!gameControls.lastReload){
+  reload();
+ }
+ gameControls.lastReload=!!(g.buttons[2]&&g.buttons[2].pressed);
+
+ /* Cerchio: accovacciamento */
+ if(g.buttons[1]&&g.buttons[1].pressed&&!gameControls.lastCrouch){
+  toggleCrouch();
+ }
+ gameControls.lastCrouch=!!(g.buttons[1]&&g.buttons[1].pressed);
+
+ /* L3: corsa */
+ if(g.buttons[10]&&g.buttons[10].pressed){
+  keys.ShiftLeft=true;
+ }else{
+  keys.ShiftLeft=false;
+ }
+}
+
+window.addEventListener("gamepadconnected",e=>{
+ gamepadIndex=e.gamepad.index;
+ ui.status.textContent="CONTROLLER COLLEGATO";
+ showMessage("CONTROLLER RILEVATO");
+});
+
+window.addEventListener("gamepaddisconnected",()=>{
+ gamepadIndex=null;
+ ui.status.textContent="CONTROLLER SCOLLEGATO";
+});
+
+/* =====================================================
+   22. COMANDI TASTIERA E MOUSE
+===================================================== */
+window.addEventListener("keydown",e=>{
+ keys[e.code]=true;
+
+ if(e.code==="Space"){
+  e.preventDefault();
+  jump();
+ }
+ if(e.code==="KeyR")reload();
+ if(e.code==="KeyC"&&!e.repeat)toggleCrouch();
+ if(e.code==="KeyF")shoot();
+});
+
+window.addEventListener("keyup",e=>{
+ keys[e.code]=false;
+});
+
+renderer.domElement.addEventListener("click",()=>{
+ if(running&&document.pointerLockElement!==renderer.domElement&&
+    window.matchMedia("(pointer:fine)").matches){
+  renderer.domElement.requestPointerLock?.();
+ }
+});
+
+document.addEventListener("mousemove",e=>{
+ if(document.pointerLockElement===renderer.domElement&&running){
+  yaw-=e.movementX*0.0025;
+  pitch-=e.movementY*0.0025;
+  pitch=THREE.MathUtils.clamp(pitch,-1.25,1.25);
+ }
+});
+
+document.addEventListener("mousedown",e=>{
+ if(e.button===0&&running)shoot();
+ if(e.button===2&&running)aiming=true;
+});
+document.addEventListener("mouseup",e=>{
+ if(e.button===2)aiming=false;
+});
+document.addEventListener("contextmenu",e=>e.preventDefault());
+
+/* =====================================================
+   23. JOYSTICK TOUCH
+===================================================== */
+const stickArea=document.getElementById("stickArea");
+const stick=document.getElementById("stick");
+
+let stickPointer=null;
+
+stickArea.addEventListener("pointerdown",e=>{
+ stickPointer=e.pointerId;
+ stickArea.setPointerCapture(e.pointerId);
+ updateStick(e);
+});
+
+stickArea.addEventListener("pointermove",e=>{
+ if(e.pointerId===stickPointer)updateStick(e);
+});
+
+function updateStick(e){
+ const rect=stickArea.getBoundingClientRect();
+ const cx=rect.left+rect.width/2;
+ const cy=rect.top+rect.height/2;
+ let x=e.clientX-cx;
+ let y=e.clientY-cy;
+ const max=43;
+ const len=Math.hypot(x,y);
+ if(len>max){x=x/len*max;y=y/len*max;}
+ stick.style.left=(38+x)+"px";
+ stick.style.top=(38+y)+"px";
+ touchMove.x=x/max;
+ touchMove.y=-y/max;
+}
+
+function resetStick(){
+ stickPointer=null;
+ stick.style.left="38px";
+ stick.style.top="38px";
+ touchMove.x=0;
+ touchMove.y=0;
+}
+
+stickArea.addEventListener("pointerup",resetStick);
+stickArea.addEventListener("pointercancel",resetStick);
+
+/* =====================================================
+   24. TOUCH LOOK: TRASCINA SULLO SCHERMO
+===================================================== */
+let lookPointer=null;
+let previousLookX=0;
+let previousLookY=0;
+
+renderer.domElement.addEventListener("pointerdown",e=>{
+ if(e.pointerType==="touch"){
+  lookPointer=e.pointerId;
+  previousLookX=e.clientX;
+  previousLookY=e.clientY;
+ }
+});
+
+renderer.domElement.addEventListener("pointermove",e=>{
+ if(e.pointerType==="touch"&&e.pointerId===lookPointer&&running){
+  const dx=e.clientX-previousLookX;
+  const dy=e.clientY-previousLookY;
+  yaw-=dx*0.004;
+  pitch-=dy*0.004;
+  pitch=THREE.MathUtils.clamp(pitch,-1.25,1.25);
+  previousLookX=e.clientX;
+  previousLookY=e.clientY;
+ }
+});
+
+function stopLook(e){
+ if(e.pointerId===lookPointer)lookPointer=null;
+}
+renderer.domElement.addEventListener("pointerup",stopLook);
+renderer.domElement.addEventListener("pointercancel",stopLook);
+
+/* =====================================================
+   25. PULSANTI TOUCH
+===================================================== */
+function bindHold(id,down,up){
+ const el=document.getElementById(id);
+ el.addEventListener("pointerdown",e=>{
+  e.preventDefault();
+  el.setPointerCapture(e.pointerId);
+  down();
+ });
+ el.addEventListener("pointerup",e=>{
+  e.preventDefault();
+  up();
+ });
+ el.addEventListener("pointercancel",up);
+}
+
+bindHold("fireBtn",()=>{firing=true;shoot();},()=>{firing=false;});
+bindHold("aimBtn",()=>{aiming=true;},()=>{aiming=false;});
+bindHold("jumpBtn",()=>jump(),()=>{});
+bindHold("reloadBtn",()=>reload(),()=>{});
+bindHold("crouchBtn",()=>toggleCrouch(),()=>{});
+
+/* =====================================================
+   26. EFFETTI ARMA E VISUALE
+===================================================== */
+function updateWeapon(dt){
+ if(!weaponGroup)return;
+
+ const targetX=aiming?0.02:0.32;
+ const targetY=aiming?-0.17:-0.28;
+
+ weaponGroup.position.x=THREE.MathUtils.lerp(
+  weaponGroup.position.x,targetX,dt*10
+ );
+ weaponGroup.position.y=THREE.MathUtils.lerp(
+  weaponGroup.position.y,targetY,dt*10
+ );
+
+ recoil=Math.max(0,recoil-dt*0.65);
+ weaponGroup.position.z=-0.48+recoil;
+}
+
+function updateParticles(dt){
+ for(let i=particles.length-1;i>=0;i--){
+  const p=particles[i];
+  p.life-=dt;
+  p.mesh.scale.multiplyScalar(1+dt*2);
+  p.mesh.material.opacity=Math.max(0,p.life/0.25);
+  if(p.life<=0){
+   scene.remove(p.mesh);
+   particles.splice(i,1);
+  }
+ }
+}
+
+function updateCamera(){
+ camera.rotation.order="YXZ";
+ camera.rotation.y=yaw;
+ camera.rotation.x=pitch;
+}
+
+/* =====================================================
+   27. CICLO PRINCIPALE
+===================================================== */
+function animate(){
+ animationId=requestAnimationFrame(animate);
+ if(!renderer||!scene||!camera)return;
+
+ const dt=Math.min(clock.getDelta(),0.05);
+
+ if(running&&!gameOver){
+  gameControls(dt);
+
+  updateMovement(dt);
+  updateZombies(dt);
+  updateWaves(dt);
+  updateReload(dt);
+  updateParticles(dt);
+  updateWeapon(dt);
+  updateCamera();
+
+  if(firing)shoot();
+
+  if(damageFlash>0){
+   damageFlash-=dt;
+   ui.crosshair.style.filter="drop-shadow(0 0 8px red)";
+  }else{
+   ui.crosshair.style.filter="";
+  }
+
+  if(aiming){
+   ui.crosshair.style.transform="translate(-50%,-50%) scale(.65)";
+  }else{
+   ui.crosshair.style.transform="translate(-50%,-50%) scale(1)";
+  }
+ }
+
+ renderer.render(scene,camera);
+}
+
+/* =====================================================
+   28. AVVIO PARTITA
+===================================================== */
+async function startGame(){
+ if(gameStarted)return;
+
+ gameStarted=true;
+ ui.startBtn.disabled=true;
+ ui.loading.textContent="Caricamento ambiente 3D...";
+ ui.startBtn.textContent="CARICAMENTO...";
+
+ try{
+  await ensureThree();
+
+  ui.loading.textContent="Costruzione della città...";
+  init3D();
+
+  state.health=100;
+  state.ammo=12;
+  state.reserve=60;
+  score=0;
+  wave=1;
+  zombies=[];
+  particles=[];
+  gameOver=false;
+  running=true;
+  yaw=0;
+  pitch=0;
+  crouching=false;
+  aiming=false;
+  firing=false;
+  jumpVelocity=0;
+  onGround=true;
+
+  camera.position.set(0,CONFIG.playerHeight,8);
+  camera.rotation.set(0,0,0);
+
+  ui.start.style.display="none";
+  ui.status.textContent="SOPRAVVIVI";
+  updateHUD();
+
+  startWave();
+
+  clock.start();
+  if(!animationId)animate();
+
+  if(window.matchMedia("(pointer:fine)").matches){
+   renderer.domElement.requestPointerLock?.();
+  }
+
+ }catch(error){
+  console.error("ERRORE AVVIO:",error);
+  gameStarted=false;
+  running=false;
+  ui.startBtn.disabled=false;
+  ui.startBtn.textContent="RIPROVA";
+  ui.loading.textContent="Errore 3D: "+error.message;
+  alert("Impossibile avviare il gioco. Controlla la connessione internet e riprova.");
+ }
+}
+
+/* =====================================================
+   29. COLLEGAMENTO PULSANTE DI AVVIO
+===================================================== */
+ui.startBtn.addEventListener("click",startGame);
+
+/* =====================================================
+   30. FINE FILE
+===================================================== */
+window.addEventListener("error",e=>{
+ console.error("Errore gioco:",e.message);
+});
+
+window.addEventListener("unhandledrejection",e=>{
+ console.error("Errore caricamento:",e.reason);
+});
+</script>
+</body>
+</html>

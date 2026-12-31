@@ -1367,12 +1367,18 @@ setLoading(75,"GENERAZIONE DELLA CITTÀ...");
 }
 
 /* =====================================================
-   29. COLLEGAMENTO PULSANTE DI AVVIO
+   29. COLLEGAMENTO E TEST PULSANTE
 ===================================================== */
+
+console.log("PRIMORDIAL: SCRIPT CARICATO");
+
 ui.startBtn.addEventListener("click",()=>{
- ui.loading.textContent="PULSANTE RILEVATO...";
+ ui.loading.textContent="PULSANTE RILEVATO!";
  document.getElementById("progressPercent").textContent="1%";
  document.getElementById("progressBar").style.width="1%";
+
+ console.log("PRIMORDIAL: CLICK RILEVATO");
+
  startGame();
 });
 

@@ -4,79 +4,36 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#080b10">
-<title>PRIMORDIAL - DEAD ZONE 3.0</title>
+<meta name="theme-color" content="#070a10">
+<title>PRIMORDIAL - APOCALYPSE</title>
 
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;overflow:hidden;background:#050609;
- color:white;font-family:Arial;touch-action:none
-}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050609;color:white;font-family:Arial;touch-action:none}
 canvas{display:block}
 #hud{position:fixed;inset:0;pointer-events:none;z-index:5}
-#top{
- position:absolute;top:12px;left:14px;
- font-size:14px;line-height:1.55;
- text-shadow:0 2px 5px #000
-}
-#ammo{
- position:absolute;right:22px;bottom:35px;
- font-size:27px;font-weight:bold;
- text-shadow:0 2px 5px black
-}
-#cross{
- position:absolute;left:50%;top:50%;
- transform:translate(-50%,-50%);
- font-size:25px;font-weight:bold
-}
-#message{
- position:absolute;top:40%;width:100%;
- text-align:center;font-size:30px;font-weight:bold;
- text-shadow:0 3px 8px black
-}
-#start{
- position:fixed;inset:0;z-index:20;
- background:radial-gradient(#30343b,#050609);
- display:flex;align-items:center;
- justify-content:center;text-align:center;padding:20px
-}
-.panel{max-width:400px}
-button{
- background:#a51e16;color:white;border:0;
- padding:15px 25px;font-size:17px;
- font-weight:bold;border-radius:6px
-}
-#touch{
- position:fixed;inset:0;z-index:8;
- pointer-events:none;display:none
-}
-.control{
- position:absolute;pointer-events:auto;
- border:1px solid #ffffff70;
- background:#161b20b5;color:white;
- border-radius:50%;width:60px;height:60px;
- display:flex;align-items:center;justify-content:center;
- font-weight:bold;font-size:13px;
- user-select:none
-}
-#fire{right:22px;bottom:110px;width:75px;height:75px;background:#a51e1680}
-#aim{right:110px;bottom:110px}
-#jump{right:22px;bottom:205px}
-#reload{right:110px;bottom:205px}
-#sprint{left:25px;bottom:35px}
-#stick{
- position:absolute;left:20px;bottom:110px;
- width:125px;height:125px;border-radius:50%;
- background:#ffffff18;border:1px solid #ffffff50;
- pointer-events:auto
-}
-#knob{
- position:absolute;width:50px;height:50px;
- border-radius:50%;background:#ffffff55;
- left:37px;top:37px
-}
-small{color:#bbb;line-height:1.8}
+#stats{position:absolute;top:12px;left:15px;font-size:14px;line-height:1.6;text-shadow:0 2px 5px #000}
+#ammo{position:absolute;right:22px;bottom:30px;font-size:27px;font-weight:bold;text-shadow:0 2px 5px #000}
+#cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:25px}
+#cross.aim{font-size:17px}
+#message{position:absolute;top:40%;width:100%;text-align:center;font-size:30px;font-weight:bold;text-shadow:0 3px 8px #000}
+#start{position:fixed;inset:0;z-index:20;background:radial-gradient(ellipse at center,#26313b,#07090e 75%);display:flex;align-items:center;justify-content:center;text-align:center;padding:20px}
+.panel{max-width:440px}
+.panel h1{font-size:38px;letter-spacing:5px}
+.panel h2{color:#bd493d;letter-spacing:4px}
+.panel p{color:#bbb;line-height:1.6}
+button{background:#a51e16;color:white;border:1px solid #d65b4c;padding:15px 25px;font-size:17px;font-weight:bold;border-radius:5px}
+#touch{position:fixed;inset:0;z-index:8;pointer-events:none;display:none}
+.control{position:absolute;pointer-events:auto;border:1px solid #ffffff70;background:#151b20b5;color:white;border-radius:50%;width:59px;height:59px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:bold;user-select:none}
+#fire{right:18px;bottom:105px;width:78px;height:78px;background:#a51e1680}
+#aim{right:105px;bottom:105px}
+#jump{right:18px;bottom:195px}
+#reload{right:105px;bottom:195px}
+#crouch{right:190px;bottom:105px}
+#sprint{left:25px;bottom:30px}
+#stick{position:absolute;left:20px;bottom:105px;width:125px;height:125px;border-radius:50%;background:#ffffff18;border:1px solid #ffffff50;pointer-events:auto}
+#knob{position:absolute;width:50px;height:50px;border-radius:50%;background:#ffffff55;left:37px;top:37px}
+#hint{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-size:10px;color:#aaa;white-space:nowrap}
 </style>
 </head>
 
@@ -85,25 +42,25 @@ small{color:#bbb;line-height:1.8}
 <div id="start">
  <div class="panel">
   <h1>PRIMORDIAL</h1>
-  <h2>DEAD ZONE 3.0</h2>
-  <p>URBAN APOCALYPSE</p>
-  <p>LA CITTÀ È CADUTA.</p>
+  <h2>DEAD ZONE</h2>
+  <p>APOCALYPSE EDITION</p>
+  <p>LA CITTÀ È CADUTA.<br>LA NOTTE APPARTIENE AI MORTI.</p>
   <button id="play">ENTRA NELLA ZONA</button>
-  <p><small>
-   PS4: R2 fuoco · L2 mira<br>
-   X salto · □ ricarica · L3 corsa<br>
-   Oppure utilizza i comandi touch.
-  </small></p>
+  <p style="font-size:12px">
+  Controller PS4: R2 fuoco · L2 mira · X salto<br>
+  □ ricarica · ○ accovacciamento · L3 corsa
+  </p>
+  <p style="font-size:11px">Audio attivato all'avvio. Collega il controller prima di iniziare.</p>
  </div>
 </div>
 
 <div id="hud">
- <div id="top">
+ <div id="stats">
   <div>ONDATA: <span id="wave">1</span></div>
   <div>PUNTI: <span id="score">0</span></div>
   <div>VITA: <span id="health">100</span></div>
-  <div id="controller">CONTROLLER: IN ATTESA</div>
-  <div id="status">ESPLORAZIONE</div>
+  <div>CONTROLLER: <span id="controller">IN ATTESA</span></div>
+  <div id="status">ZONA OSTILE</div>
  </div>
  <div id="cross">+</div>
  <div id="ammo">12 / 60</div>
@@ -116,7 +73,9 @@ small{color:#bbb;line-height:1.8}
  <div class="control" id="aim">MIRA</div>
  <div class="control" id="jump">SALTO</div>
  <div class="control" id="reload">RIC.</div>
+ <div class="control" id="crouch">GIÙ</div>
  <div class="control" id="sprint">CORSA</div>
+ <div id="hint">TRASCINA LA PARTE DESTRA DELLO SCHERMO PER GUARDARE</div>
 </div>
 
 <script type="module">
@@ -124,23 +83,17 @@ small{color:#bbb;line-height:1.8}
 import * as THREE from
 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 
-// ==================================================
-// 01 - MOTORE GRAFICO
-// ==================================================
+// =====================================================
+// 01 - MOTORE
+// =====================================================
 
 const scene=new THREE.Scene();
-
-scene.background=new THREE.Color(0x101722);
-scene.fog=new THREE.FogExp2(0x101722,.009);
+scene.background=new THREE.Color(0x080d16);
+scene.fog=new THREE.FogExp2(0x080d16,.008);
 
 const camera=new THREE.PerspectiveCamera(
- 72,innerWidth/innerHeight,.1,180
+ 72,innerWidth/innerHeight,.1,220
 );
-
-const EYE=1.7;
-
-camera.position.set(0,EYE,5);
-camera.rotation.order='YXZ';
 
 const renderer=new THREE.WebGLRenderer({
  antialias:true,
@@ -148,208 +101,186 @@ const renderer=new THREE.WebGLRenderer({
 });
 
 renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 
 document.body.appendChild(renderer.domElement);
 
-// ==================================================
+// =====================================================
 // 02 - ILLUMINAZIONE
-// ==================================================
+// =====================================================
 
 scene.add(new THREE.HemisphereLight(
- 0xaabbd0,0x19151a,1.35
+ 0x9caec9,0x15121a,1.15
 ));
 
-const moon=new THREE.DirectionalLight(
- 0xa0b7d5,1.5
-);
-
-moon.position.set(-25,40,20);
+const moon=new THREE.DirectionalLight(0x9eb7d5,1.6);
+moon.position.set(-35,45,20);
 moon.castShadow=true;
-moon.shadow.mapSize.set(1024,1024);
-
-moon.shadow.camera.left=-55;
-moon.shadow.camera.right=55;
-moon.shadow.camera.top=55;
-moon.shadow.camera.bottom=-55;
-
+moon.shadow.mapSize.set(2048,2048);
+moon.shadow.camera.left=-75;
+moon.shadow.camera.right=75;
+moon.shadow.camera.top=75;
+moon.shadow.camera.bottom=-75;
 scene.add(moon);
 
-// ==================================================
-// 03 - MATERIALI E TEXTURE
-// ==================================================
+// =====================================================
+// 03 - TEXTURE PROCEDURALI
+// =====================================================
 
-function makeTexture(color){
+function texture(color,noiseAmount=35){
 
- const canvas=document.createElement('canvas');
- canvas.width=256;
- canvas.height=256;
-
- const ctx=canvas.getContext('2d');
+ const c=document.createElement('canvas');
+ c.width=c.height=256;
+ const ctx=c.getContext('2d');
 
  ctx.fillStyle=color;
  ctx.fillRect(0,0,256,256);
 
- for(let i=0;i<2200;i++){
-
-  const v=Math.random()*45;
-
-  ctx.fillStyle=`rgba(${v},${v},${v},.25)`;
-
-  ctx.fillRect(
-   Math.random()*256,
-   Math.random()*256,
-   2,2
-  );
-
+ for(let i=0;i<3500;i++){
+  const v=Math.random()*noiseAmount;
+  ctx.fillStyle=`rgba(${v},${v},${v},.2)`;
+  ctx.fillRect(Math.random()*256,Math.random()*256,2,2);
  }
 
- const t=new THREE.CanvasTexture(canvas);
-
- t.colorSpace=THREE.SRGBColorSpace;
+ const t=new THREE.CanvasTexture(c);
  t.wrapS=t.wrapT=THREE.RepeatWrapping;
-
+ t.colorSpace=THREE.SRGBColorSpace;
  return t;
 }
 
-const roadMat=new THREE.MeshStandardMaterial({
- map:makeTexture('#343536'),
- roughness:1
+const asphalt=new THREE.MeshStandardMaterial({
+ map:texture('#343536',45),roughness:1
 });
 
-const buildingMat=new THREE.MeshStandardMaterial({
- map:makeTexture('#55514d'),
- roughness:.95
+const concrete=new THREE.MeshStandardMaterial({
+ map:texture('#62605b',35),roughness:1
 });
 
-const concreteMat=new THREE.MeshStandardMaterial({
- color:0x62615c,roughness:1
+const brick=new THREE.MeshStandardMaterial({
+ map:texture('#514c49',40),roughness:.95
 });
 
-const metalMat=new THREE.MeshStandardMaterial({
- color:0x252a30,metalness:.65,roughness:.5
+const metal=new THREE.MeshStandardMaterial({
+ color:0x252a30,metalness:.65,roughness:.48
 });
 
-const glassMat=new THREE.MeshStandardMaterial({
- color:0x14212c,metalness:.35,roughness:.25
+const glass=new THREE.MeshStandardMaterial({
+ color:0x111d29,metalness:.5,roughness:.25
 });
 
-const litWindow=new THREE.MeshBasicMaterial({
+const windowLight=new THREE.MeshBasicMaterial({
  color:0xffbd78
 });
 
-// ==================================================
-// 04 - TERRENO E STRADE
-// ==================================================
+// =====================================================
+// 04 - TERRENO
+// =====================================================
 
-const ground=new THREE.Mesh(
- new THREE.PlaneGeometry(180,180),
- new THREE.MeshStandardMaterial({color:0x292a29})
+const floor=new THREE.Mesh(
+ new THREE.PlaneGeometry(200,200),
+ new THREE.MeshStandardMaterial({color:0x292a2a,roughness:1})
 );
 
-ground.rotation.x=-Math.PI/2;
-ground.receiveShadow=true;
-scene.add(ground);
+floor.rotation.x=-Math.PI/2;
+floor.receiveShadow=true;
+scene.add(floor);
 
-function cube(x,y,z,w,h,d,material,cast=true){
+function box(x,y,z,w,h,d,mat,shadow=true){
 
- const mesh=new THREE.Mesh(
-  new THREE.BoxGeometry(w,h,d),
-  material
+ const m=new THREE.Mesh(
+  new THREE.BoxGeometry(w,h,d),mat
  );
 
- mesh.position.set(x,y,z);
- mesh.castShadow=cast;
- mesh.receiveShadow=true;
-
- scene.add(mesh);
-
- return mesh;
+ m.position.set(x,y,z);
+ m.castShadow=shadow;
+ m.receiveShadow=true;
+ scene.add(m);
+ return m;
 }
 
-cube(0,-.04,0,150,.1,12,roadMat,false);
-cube(0,-.04,35,150,.1,12,roadMat,false);
-cube(0,-.04,-35,150,.1,12,roadMat,false);
-cube(35,-.04,0,12,.1,150,roadMat,false);
-cube(-35,-.04,0,12,.1,150,roadMat,false);
+// Strade principali
 
-const lineMat=new THREE.MeshBasicMaterial({
- color:0xb8aa8a
-});
+box(0,-.08,0,180,.12,15,asphalt,false);
+box(0,-.08,35,180,.12,12,asphalt,false);
+box(0,-.08,-35,180,.12,12,asphalt,false);
+box(35,-.08,0,12,.12,180,asphalt,false);
+box(-35,-.08,0,12,.12,180,asphalt,false);
 
-for(let z=-65;z<70;z+=7){
- cube(0,.02,z,.14,.025,3,lineMat,false);
+// Segnaletica
+
+const roadLine=new THREE.MeshBasicMaterial({color:0xb6a987});
+
+for(let z=-85;z<90;z+=8){
+ box(0,.005,z,.13,.025,3.5,roadLine,false);
+}
+
+for(let x=-85;x<90;x+=8){
+ box(x,.005,0,3.5,.025,.13,roadLine,false);
 }
 
 // Marciapiedi
 
 for(const x of [-43,-27,27,43]){
- cube(x,.12,0,3,.24,150,concreteMat);
+ box(x,.12,0,3,.24,180,concrete);
 }
 
 for(const z of [-43,-27,27,43]){
- cube(0,.12,z,150,.24,3,concreteMat);
+ box(0,.12,z,180,.24,3,concrete);
 }
 
-// ==================================================
-// 05 - SISTEMA DI COLLISIONI
-// ==================================================
+// =====================================================
+// 05 - COLLISIONI
+// =====================================================
 
 const obstacles=[];
 const platforms=[];
 
-function addObstacle(x,z,w,d,h,climb=false){
-
- obstacles.push({x,z,w,d,h,climb});
-
+function obstacle(x,z,w,d,h,type='solid'){
+ obstacles.push({x,z,w,d,h,type});
 }
 
-// ==================================================
-// 06 - EDIFICI DETTAGLIATI
-// ==================================================
+// =====================================================
+// 06 - EDIFICI
+// =====================================================
 
 function building(x,z,w,d,h){
 
  const group=new THREE.Group();
 
- const body=new THREE.Mesh(
-  new THREE.BoxGeometry(w,h,d),
-  buildingMat.clone()
- );
+ const material=brick.clone();
+ material.color.setHex([
+  0x4d5052,0x514943,0x3c444b,0x57504a
+ ][Math.floor(Math.random()*4)]);
 
- body.material.color.setHex(
-  [0x55504b,0x3e454b,0x494a48,0x343b40][
-   Math.floor(Math.random()*4)
-  ]
+ const body=new THREE.Mesh(
+  new THREE.BoxGeometry(w,h,d),material
  );
 
  body.position.y=h/2;
  body.castShadow=true;
  body.receiveShadow=true;
-
  group.add(body);
 
  const floors=Math.floor(h/3);
-
- const columns=Math.max(2,Math.floor(w/2.5));
+ const cols=Math.max(2,Math.floor(w/2.5));
 
  for(let f=0;f<floors;f++){
 
-  for(let c=0;c<columns;c++){
+  for(let col=0;col<cols;col++){
 
-   const lit=Math.random()<.22;
+   const lit=Math.random()<.25;
 
    const win=new THREE.Mesh(
     new THREE.BoxGeometry(.8,1,.08),
-    lit?litWindow:glassMat
+    lit?windowLight:glass
    );
 
    win.position.set(
-    -w/2+(c+.5)*w/columns,
-    1.7+f*2.7,
+    -w/2+(col+.5)*w/cols,
+    1.8+f*2.7,
     d/2+.06
    );
 
@@ -363,11 +294,8 @@ function building(x,z,w,d,h){
 
  }
 
- // Tetto
-
  const roof=new THREE.Mesh(
-  new THREE.BoxGeometry(w+.4,.3,d+.4),
-  metalMat
+  new THREE.BoxGeometry(w+.5,.3,d+.5),metal
  );
 
  roof.position.y=h+.15;
@@ -376,122 +304,109 @@ function building(x,z,w,d,h){
  // Porta
 
  const door=new THREE.Mesh(
-  new THREE.BoxGeometry(1.3,2.1,.12),
-  metalMat
+  new THREE.BoxGeometry(1.5,2.2,.12),metal
  );
 
- door.position.set(0,1.05,d/2+.1);
+ door.position.set(0,1.1,d/2+.08);
  group.add(door);
 
  group.position.set(x,0,z);
-
  scene.add(group);
 
- addObstacle(x,z,w,d,h);
+ obstacle(x,z,w,d,h);
 
 }
 
-// Quartiere
-
 for(let ix=-2;ix<=2;ix++){
-
  for(let iz=-2;iz<=2;iz++){
 
   if(ix===0||iz===0)continue;
 
   building(
    ix*35,iz*35,
-   13+Math.random()*4,
-   13+Math.random()*4,
-   13+Math.random()*18
+   12+Math.random()*5,
+   12+Math.random()*5,
+   15+Math.random()*25
   );
 
  }
-
 }
 
-// ==================================================
-// 07 - AUTO ABBANDONATE
-// ==================================================
+// =====================================================
+// 07 - AUTO
+// =====================================================
 
-function car(x,z,rotation,color){
+function car(x,z,rot,color){
 
  const group=new THREE.Group();
 
  const paint=new THREE.MeshStandardMaterial({
-  color,metalness:.45,roughness:.65
+  color,metalness:.4,roughness:.6
  });
 
  const body=new THREE.Mesh(
-  new THREE.BoxGeometry(2.2,.75,4.2),
-  paint
+  new THREE.BoxGeometry(2.3,.75,4.4),paint
  );
 
  body.position.y=.75;
  group.add(body);
 
  const cabin=new THREE.Mesh(
-  new THREE.BoxGeometry(1.7,.65,2.1),
-  glassMat
+  new THREE.BoxGeometry(1.8,.7,2.2),glass
  );
 
- cabin.position.set(0,1.35,-.1);
+ cabin.position.set(0,1.4,-.1);
  group.add(cabin);
 
  for(const sx of [-1,1]){
-
   for(const sz of [-1,1]){
 
    const wheel=new THREE.Mesh(
-    new THREE.CylinderGeometry(.34,.34,.22,12),
-    metalMat
+    new THREE.CylinderGeometry(.34,.34,.22,14),metal
    );
 
    wheel.rotation.z=Math.PI/2;
-   wheel.position.set(sx*1.1,.4,sz*1.35);
-
+   wheel.position.set(sx*1.12,.4,sz*1.4);
    group.add(wheel);
 
   }
-
  }
 
  group.position.set(x,0,z);
- group.rotation.y=rotation;
-
+ group.rotation.y=rot;
  scene.add(group);
 
- addObstacle(x,z,2.5,4.5,1.5,true);
+ obstacle(x,z,2.6,4.7,1.5,'climb');
 
 }
 
-car(5,8,.2,0x42494b);
+car(5,8,.2,0x41494b);
 car(-5,-9,-.3,0x57443b);
 car(33,5,Math.PI/2,0x394338);
 car(-34,-8,Math.PI/2,0x414141);
 car(8,35,0,0x343b45);
 
-// ==================================================
-// 08 - CASSE E BARRICATE
-// ==================================================
+// =====================================================
+// 08 - CASSE, BARRICATE, PIATTAFORME
+// =====================================================
 
 function crate(x,z,w,d,h){
 
- cube(x,h/2,z,w,h,d,
+ box(x,h/2,z,w,h,d,
   new THREE.MeshStandardMaterial({
-   color:0x594532,roughness:1
+   color:0x58432f,roughness:1
   })
  );
 
- addObstacle(x,z,w,d,h,true);
+ obstacle(x,z,w,d,h,'climb');
 
 }
 
 function platform(x,z,w,d,h){
 
- cube(x,h/2,z,w,h,d,metalMat);
+ box(x,h/2,z,w,h,d,metal);
 
- cube(x,h+.1,z,w+.1,.2,d+.1,concreteMat);
+ box(x,h+.1,z,w+.15,.2,d+.15,concrete);
 
  platforms.push({x,z,w,d,h});
 
@@ -499,29 +414,27 @@ function platform(x,z,w,d,h){
 
 crate(-5,9,2,2,1.1);
 crate(-5,6.8,1.7,1.7,1.5);
-
 crate(7,-8,2.5,2,1.2);
 crate(10,-8,2,2,1.8);
+crate(-13,-12,3,2,1.2);
 
 platform(-15,8,3,3,1.7);
 platform(-15,4,3,3,3.3);
-
 platform(17,-12,4,4,1.6);
 platform(17,-7,4,4,3.2);
 
-// ==================================================
-// 09 - LAMPIONI
-// ==================================================
+// =====================================================
+// 09 - LAMPIONI E LUCI
+// =====================================================
 
 for(let x=-65;x<=65;x+=28){
-
  for(let z=-65;z<=65;z+=28){
 
-  const pole=cube(x,3,z,.13,6,.13,metalMat);
+  box(x,3,z,.13,6,.13,metal);
 
   const bulb=new THREE.Mesh(
-   new THREE.SphereGeometry(.22,10,10),
-   litWindow
+   new THREE.SphereGeometry(.22,12,12),
+   windowLight
   );
 
   bulb.position.set(x,6,z);
@@ -529,62 +442,174 @@ for(let x=-65;x<=65;x+=28){
 
   if(Math.random()>.25){
 
-   const glow=new THREE.PointLight(
-    0xffae68,28,15
-   );
-
+   const glow=new THREE.PointLight(0xffad6b,35,16);
    glow.position.set(x,5.7,z);
    scene.add(glow);
 
   }
 
  }
+}
+
+// =====================================================
+// 10 - DETTAGLI URBANI
+// =====================================================
+
+// Cassonetti
+
+for(let i=0;i<12;i++){
+
+ const x=Math.random()*90-45;
+ const z=Math.random()*90-45;
+
+ box(x,.6,z,1.2,1.2,1,
+  new THREE.MeshStandardMaterial({color:0x273b32})
+ );
 
 }
 
-// ==================================================
-// 10 - GIOCATORE
-// ==================================================
+// Barili
+
+for(let i=0;i<12;i++){
+
+ const x=Math.random()*70-35;
+ const z=Math.random()*70-35;
+
+ const barrel=new THREE.Mesh(
+  new THREE.CylinderGeometry(.45,.45,1.1,14),
+  metal
+ );
+
+ barrel.position.set(x,.55,z);
+ scene.add(barrel);
+
+ obstacle(x,z,.9,.9,1.1,'climb');
+
+}
+
+// Fuochi decorativi
+
+const fires=[];
+
+for(let i=0;i<5;i++){
+
+ const x=Math.random()*50-25;
+ const z=Math.random()*50-25;
+
+ const light=new THREE.PointLight(0xff4a12,35,12);
+ light.position.set(x,1.5,z);
+ scene.add(light);
+
+ const flame=new THREE.Mesh(
+  new THREE.ConeGeometry(.5,1.7,8),
+  new THREE.MeshBasicMaterial({
+   color:0xff5b13,
+   transparent:true,opacity:.65
+  })
+ );
+
+ flame.position.set(x,.9,z);
+ scene.add(flame);
+
+ fires.push({light,flame,phase:Math.random()*10});
+
+}
+
+// =====================================================
+// 11 - PIOGGIA
+// =====================================================
+
+const rainCount=1800;
+const rainPositions=new Float32Array(rainCount*3);
+
+for(let i=0;i<rainCount;i++){
+
+ rainPositions[i*3]=(Math.random()-.5)*100;
+ rainPositions[i*3+1]=Math.random()*35;
+ rainPositions[i*3+2]=(Math.random()-.5)*100;
+
+}
+
+const rainGeometry=new THREE.BufferGeometry();
+rainGeometry.setAttribute(
+ 'position',
+ new THREE.BufferAttribute(rainPositions,3)
+);
+
+const rain=new THREE.Points(
+ rainGeometry,
+ new THREE.PointsMaterial({
+  color:0xa9c8e8,size:.055,transparent:true,opacity:.65
+ })
+);
+
+scene.add(rain);
+
+function updateRain(dt){
+
+ const p=rain.geometry.attributes.position.array;
+
+ for(let i=0;i<rainCount;i++){
+
+  p[i*3+1]-=dt*23;
+
+  p[i*3]-=dt*2;
+
+  if(p[i*3+1]<0){
+   p[i*3+1]=25+Math.random()*10;
+  }
+
+ }
+
+ rain.geometry.attributes.position.needsUpdate=true;
+
+}
+
+// =====================================================
+// 12 - GIOCATORE
+// =====================================================
 
 const player={
  health:100,
  score:0,
  ammo:12,
- reserve:60,
+ reserve:120,
  reloading:false,
  dead:false,
- speed:5,
  yaw:0,
  pitch:0,
+ velocity:new THREE.Vector3(),
+ speed:7.5,
  vertical:0,
  velocityY:0,
  grounded:true,
  groundLevel:0,
- aiming:false
+ aiming:false,
+ crouching:false,
+ recoil:0
 };
 
-// ==================================================
-// 11 - ARMA IN PRIMA PERSONA
-// ==================================================
+camera.position.set(0,1.7,5);
+
+// =====================================================
+// 13 - ARMA
+// =====================================================
 
 const gun=new THREE.Group();
 
-const gunBodyMat=new THREE.MeshStandardMaterial({
- color:0x202327,
- metalness:.7,roughness:.3
+const gunMaterial=new THREE.MeshStandardMaterial({
+ color:0x20252b,metalness:.8,roughness:.28
 });
 
-const gunMetal=new THREE.Mesh(
- new THREE.BoxGeometry(.16,.18,.75),
- gunBodyMat
+const gunBody=new THREE.Mesh(
+ new THREE.BoxGeometry(.17,.18,.75),gunMaterial
 );
 
-gunMetal.position.z=-.4;
-gun.add(gunMetal);
+gunBody.position.z=-.4;
+gun.add(gunBody);
 
 const barrel=new THREE.Mesh(
- new THREE.CylinderGeometry(.045,.055,.55,12),
- gunBodyMat
+ new THREE.CylinderGeometry(.045,.055,.55,14),gunMaterial
 );
 
 barrel.rotation.x=Math.PI/2;
@@ -592,65 +617,57 @@ barrel.position.set(0,.02,-.88);
 gun.add(barrel);
 
 const sight=new THREE.Mesh(
- new THREE.BoxGeometry(.07,.08,.12),
- metalMat
+ new THREE.BoxGeometry(.07,.08,.12),metal
 );
 
 sight.position.set(0,.13,-.45);
 gun.add(sight);
 
 const magazine=new THREE.Mesh(
- new THREE.BoxGeometry(.13,.3,.2),
- gunBodyMat
+ new THREE.BoxGeometry(.13,.3,.2),gunMaterial
 );
 
 magazine.position.set(0,-.22,-.28);
 gun.add(magazine);
 
-// Impugnatura
-
 const grip=new THREE.Mesh(
- new THREE.BoxGeometry(.14,.3,.17),
- gunBodyMat
+ new THREE.BoxGeometry(.14,.3,.17),gunMaterial
 );
 
 grip.position.set(0,-.2,-.18);
 gun.add(grip);
 
 gun.position.set(.35,-.3,-.55);
-
 camera.add(gun);
-scene.add(camera);
 
-// Mani
-
-const handMat=new THREE.MeshStandardMaterial({
- color:0x9a735c,roughness:1
-});
+// Mano
 
 const hand=new THREE.Mesh(
  new THREE.BoxGeometry(.17,.18,.27),
- handMat
+ new THREE.MeshStandardMaterial({color:0x99745c})
 );
 
 hand.position.set(.28,-.35,-.35);
 camera.add(hand);
 
-// ==================================================
-// 12 - AUDIO 3D
-// ==================================================
+// Flash sparo
+
+const muzzle=new THREE.PointLight(0xffb44a,0,5);
+muzzle.position.set(0,.02,-1.2);
+gun.add(muzzle);
+
+// =====================================================
+// 14 - AUDIO PROCEDURALE
+// =====================================================
 
 let audio=null;
 let master=null;
-let audioReady=false;
 
 function initAudio(){
 
- if(audioReady)return;
-
  const AC=window.AudioContext||window.webkitAudioContext;
 
- if(!AC)return;
+ if(!AC||audio)return;
 
  audio=new AC();
 
@@ -658,11 +675,9 @@ function initAudio(){
  master.gain.value=.65;
  master.connect(audio.destination);
 
- audioReady=true;
-
 }
 
-function tone(freq,duration,type='sawtooth',volume=.2){
+function tone(freq,duration,type='sawtooth',volume=.15){
 
  if(!audio)return;
 
@@ -670,20 +685,13 @@ function tone(freq,duration,type='sawtooth',volume=.2){
  const gain=audio.createGain();
 
  osc.type=type;
-
- osc.frequency.setValueAtTime(
-  freq,audio.currentTime
- );
+ osc.frequency.setValueAtTime(freq,audio.currentTime);
 
  osc.frequency.exponentialRampToValueAtTime(
-  Math.max(25,freq*.35),
-  audio.currentTime+duration
+  Math.max(25,freq*.35),audio.currentTime+duration
  );
 
- gain.gain.setValueAtTime(
-  volume,audio.currentTime
- );
-
+ gain.gain.setValueAtTime(volume,audio.currentTime);
  gain.gain.exponentialRampToValueAtTime(
   .001,audio.currentTime+duration
  );
@@ -718,104 +726,92 @@ function noise(duration,volume=.25){
 
  source.connect(gain);
  gain.connect(master);
-
  source.start();
 
 }
 
 function gunSound(){
 
- tone(115,.2,'sawtooth',.4);
- noise(.18,.5);
- tone(45,.12,'square',.18);
+ tone(115,.22,'sawtooth',.4);
+ noise(.2,.5);
+ tone(45,.15,'square',.2);
 
 }
 
 function reloadSound(){
 
- tone(430,.07,'square',.12);
+ tone(450,.07,'square',.12);
 
- setTimeout(()=>{
-  tone(260,.09,'square',.12);
- },250);
-
- setTimeout(()=>{
-  tone(520,.07,'square',.1);
- },900);
+ setTimeout(()=>tone(250,.1,'square',.12),250);
+ setTimeout(()=>tone(520,.08,'square',.1),900);
 
 }
 
 function footSound(){
 
  tone(65,.08,'sine',.09);
- noise(.045,.045);
+ noise(.05,.04);
 
 }
 
 function zombieSound(){
 
- tone(65+Math.random()*40,.5,'sawtooth',.14);
+ tone(65+Math.random()*40,.5,'sawtooth',.13);
 
 }
 
-function hitSound(){
-
- tone(180,.1,'triangle',.13);
-
-}
-
-// ==================================================
-// 13 - ZOMBIE
-// ==================================================
+// =====================================================
+// 15 - ZOMBIE 3D ANIMATI
+// =====================================================
 
 const zombies=[];
 
-const skin=new THREE.MeshStandardMaterial({
- color:0x74835b,roughness:1
+const zombieSkin=new THREE.MeshStandardMaterial({
+ color:0x75875b,roughness:1
 });
 
-const clothes=new THREE.MeshStandardMaterial({
- color:0x35312d,roughness:1
+const zombieClothes=new THREE.MeshStandardMaterial({
+ color:0x302d2b,roughness:1
 });
 
-const pants=new THREE.MeshStandardMaterial({
- color:0x39352f,roughness:1
+const zombiePants=new THREE.MeshStandardMaterial({
+ color:0x38352e,roughness:1
 });
 
-const eyes=new THREE.MeshBasicMaterial({
+const zombieEyes=new THREE.MeshBasicMaterial({
  color:0xff1111
 });
 
 function spawnZombie(){
 
- if(zombies.length>=18)return;
+ if(zombies.length>=25)return;
 
  const group=new THREE.Group();
 
  const body=new THREE.Mesh(
-  new THREE.CapsuleGeometry(.34,.55,5,10),
-  clothes.clone()
+  new THREE.CapsuleGeometry(.34,.6,5,10),
+  zombieClothes.clone()
  );
 
  body.position.y=1.05;
  group.add(body);
 
  const head=new THREE.Mesh(
-  new THREE.SphereGeometry(.29,14,14),
-  skin.clone()
+  new THREE.SphereGeometry(.29,16,16),
+  zombieSkin.clone()
  );
 
- head.position.y=1.7;
+ head.position.y=1.72;
  group.add(head);
 
  for(const s of [-1,1]){
 
   const eye=new THREE.Mesh(
    new THREE.SphereGeometry(.045,8,8),
-   eyes
+   zombieEyes
   );
 
-  eye.position.set(s*.11,1.73,.25);
+  eye.position.set(s*.11,1.75,.25);
   group.add(eye);
 
  }
@@ -825,17 +821,14 @@ function spawnZombie(){
   const pivot=new THREE.Group();
 
   pivot.position.set(
-   side*(arm?.4:.18),
-   arm?1.35:.65,
-   0
+   side*(arm?.4:.18),arm?1.35:.65,0
   );
 
   const mesh=new THREE.Mesh(
    new THREE.CapsuleGeometry(
-    arm?.11:.13,
-    arm?.48:.5,4,8
+    arm?.11:.13,arm?.48:.5,4,8
    ),
-   arm?skin.clone():pants.clone()
+   arm?zombieSkin.clone():zombiePants.clone()
   );
 
   mesh.position.y=-.3;
@@ -849,10 +842,10 @@ function spawnZombie(){
  const z={
   group,
   hp:3,
-  speed:1.2+Math.random()*.55,
+  speed:1.8+Math.random()*.7,
   attack:0,
-  phase:Math.random()*6,
-  growl:4+Math.random()*5,
+  phase:Math.random()*10,
+  growl:3+Math.random()*5,
   leftArm:limb(-1,true),
   rightArm:limb(1,true),
   leftLeg:limb(-1,false),
@@ -863,13 +856,13 @@ function spawnZombie(){
   if(o.isMesh)o.userData.zombie=z;
  });
 
- const angle=Math.random()*Math.PI*2;
- const distance=19+Math.random()*10;
+ const a=Math.random()*Math.PI*2;
+ const distance=20+Math.random()*15;
 
  group.position.set(
-  camera.position.x+Math.sin(angle)*distance,
+  camera.position.x+Math.sin(a)*distance,
   0,
-  camera.position.z+Math.cos(angle)*distance
+  camera.position.z+Math.cos(a)*distance
  );
 
  scene.add(group);
@@ -877,9 +870,9 @@ function spawnZombie(){
 
 }
 
-// ==================================================
-// 14 - COLLISIONI
-// ==================================================
+// =====================================================
+// 16 - COLLISIONI
+// =====================================================
 
 function overlaps(x,z,o,margin=.4){
 
@@ -902,51 +895,46 @@ function blocked(x,z,feet){
 
 }
 
-// ==================================================
-// 15 - SALTO E PIATTAFORME
-// ==================================================
+// =====================================================
+// 17 - SALTO E GRAVITÀ
+// =====================================================
 
 function jump(){
 
  if(!player.grounded||player.dead)return;
 
- player.velocityY=7;
+ player.velocityY=8;
  player.grounded=false;
 
- tone(170,.15,'triangle',.13);
-
- document.getElementById('status').textContent='SALTO';
+ tone(160,.15,'triangle',.12);
 
 }
 
 function updateJump(dt){
 
- const previousY=player.vertical;
+ const oldFeet=player.groundLevel+player.vertical;
 
- player.velocityY-=17*dt;
+ player.velocityY-=19*dt;
  player.vertical+=player.velocityY*dt;
+
+ const newFeet=player.groundLevel+player.vertical;
 
  if(player.velocityY<0){
 
   for(const p of platforms){
 
-   const oldFeet=player.groundLevel+previousY;
-   const newFeet=player.groundLevel+player.vertical;
+   const inside=
+    Math.abs(camera.position.x-p.x)<p.w/2&&
+    Math.abs(camera.position.z-p.z)<p.d/2;
 
    if(
-    Math.abs(camera.position.x-p.x)<p.w/2&&
-    Math.abs(camera.position.z-p.z)<p.d/2&&
-    oldFeet>=p.h-.05&&
-    newFeet<=p.h
+    inside&&oldFeet>=p.h-.05&&newFeet<=p.h
    ){
 
     player.groundLevel=p.h;
     player.vertical=0;
     player.velocityY=0;
     player.grounded=true;
-
-    noise(.12,.2);
-
     break;
 
    }
@@ -988,13 +976,14 @@ function updateJump(dt){
  }
 
  camera.position.y=
-  EYE+player.groundLevel+player.vertical;
+  1.7+player.groundLevel+player.vertical-
+  (player.crouching?.55:0);
 
 }
 
-// ==================================================
-// 16 - SPARO E RAYCAST
-// ==================================================
+// =====================================================
+// 18 - SPARO
+// =====================================================
 
 const raycaster=new THREE.Raycaster();
 
@@ -1012,14 +1001,12 @@ function shoot(){
 
  gunSound();
 
- // Rinculo dell'arma, non della visuale
+ muzzle.intensity=55;
+ setTimeout(()=>muzzle.intensity=0,55);
 
- gun.position.z=-.72;
+ player.recoil=.12;
 
- raycaster.setFromCamera(
-  new THREE.Vector2(0,0),
-  camera
- );
+ raycaster.setFromCamera(new THREE.Vector2(0,0),camera);
 
  const targets=[];
 
@@ -1041,12 +1028,9 @@ function shoot(){
 
    z.hp--;
 
-   hitSound();
-
    if(z.hp<=0){
 
     scene.remove(z.group);
-
     zombies.splice(zombies.indexOf(z),1);
 
     player.score+=100;
@@ -1061,9 +1045,9 @@ function shoot(){
 
 }
 
-// ==================================================
-// 17 - RICARICA
-// ==================================================
+// =====================================================
+// 19 - RICARICA
+// =====================================================
 
 function reload(){
 
@@ -1074,21 +1058,16 @@ function reload(){
  )return;
 
  player.reloading=true;
-
  reloadSound();
 
  document.getElementById('message').textContent='RICARICA';
 
  setTimeout(()=>{
 
-  const amount=Math.min(
-   12-player.ammo,
-   player.reserve
-  );
+  const amount=Math.min(12-player.ammo,player.reserve);
 
   player.ammo+=amount;
   player.reserve-=amount;
-
   player.reloading=false;
 
   document.getElementById('message').textContent='';
@@ -1099,9 +1078,9 @@ function reload(){
 
 }
 
-// ==================================================
-// 18 - HUD
-// ==================================================
+// =====================================================
+// 20 - HUD
+// =====================================================
 
 function updateHUD(){
 
@@ -1116,20 +1095,19 @@ function updateHUD(){
 
 }
 
-// ==================================================
-// 19 - CONTROLLER
-// ==================================================
+// =====================================================
+// 21 - CONTROLLER PS4
+// =====================================================
 
 let gamepad=null;
 let oldButtons=[];
-let lastShotTime=0;
+let lastControllerShot=0;
 
 window.addEventListener('gamepadconnected',e=>{
 
  gamepad=e.gamepad;
 
- document.getElementById('controller').textContent=
-  'CONTROLLER: COLLEGATO';
+ document.getElementById('controller').textContent='COLLEGATO';
 
 });
 
@@ -1137,34 +1115,35 @@ window.addEventListener('gamepaddisconnected',()=>{
 
  gamepad=null;
 
- document.getElementById('controller').textContent=
-  'CONTROLLER: DISCONNESSO';
+ document.getElementById('controller').textContent='DISCONNESSO';
 
 });
 
 function pressed(g,i){
-
  return !!g.buttons[i]?.pressed;
-
 }
 
 function trigger(g,i){
-
  const b=g.buttons[i];
-
  return !!b&&(b.pressed||(b.value||0)>.3);
+}
+
+function deadzone(v,threshold=.16){
+
+ if(Math.abs(v)<threshold)return 0;
+
+ return Math.sign(v)*
+  (Math.abs(v)-threshold)/(1-threshold);
 
 }
 
-// ==================================================
-// 20 - CONTROLLI TOUCH
-// ==================================================
+// =====================================================
+// 22 - TOUCH
+// =====================================================
 
-let touchMoveX=0;
-let touchMoveY=0;
-let touchFire=false;
-let touchAim=false;
-let touchSprint=false;
+let touchX=0,touchY=0;
+let touchFire=false,touchAim=false;
+let touchSprint=false,touchCrouch=false;
 
 const stick=document.getElementById('stick');
 const knob=document.getElementById('knob');
@@ -1182,16 +1161,16 @@ stick.addEventListener('pointermove',e=>{
 
  if(stickPointer!==e.pointerId)return;
 
- const rect=stick.getBoundingClientRect();
+ const r=stick.getBoundingClientRect();
 
- const dx=e.clientX-(rect.left+rect.width/2);
- const dy=e.clientY-(rect.top+rect.height/2);
+ const dx=e.clientX-r.left-r.width/2;
+ const dy=e.clientY-r.top-r.height/2;
 
- const length=Math.hypot(dx,dy);
- const scale=Math.min(1,55/(length||1));
+ const len=Math.hypot(dx,dy);
+ const scale=Math.min(1,55/(len||1));
 
- touchMoveX=dx/55;
- touchMoveY=dy/55;
+ touchX=dx/55;
+ touchY=dy/55;
 
  knob.style.transform=
   `translate(${dx*scale}px,${dy*scale}px)`;
@@ -1200,8 +1179,8 @@ stick.addEventListener('pointermove',e=>{
 
 function resetStick(){
 
- touchMoveX=0;
- touchMoveY=0;
+ touchX=0;
+ touchY=0;
  stickPointer=null;
  knob.style.transform='';
 
@@ -1210,29 +1189,28 @@ function resetStick(){
 stick.addEventListener('pointerup',resetStick);
 stick.addEventListener('pointercancel',resetStick);
 
-function bindHold(id,callback){
+function bindHold(id,fn){
 
  const el=document.getElementById(id);
 
  el.addEventListener('pointerdown',e=>{
   e.preventDefault();
-  callback(true);
+  fn(true);
  });
 
  el.addEventListener('pointerup',e=>{
   e.preventDefault();
-  callback(false);
+  fn(false);
  });
 
- el.addEventListener('pointercancel',()=>{
-  callback(false);
- });
+ el.addEventListener('pointercancel',()=>fn(false));
 
 }
 
 bindHold('fire',v=>touchFire=v);
 bindHold('aim',v=>touchAim=v);
 bindHold('sprint',v=>touchSprint=v);
+bindHold('crouch',v=>touchCrouch=v);
 
 document.getElementById('jump').addEventListener(
  'pointerdown',jump
@@ -1242,20 +1220,18 @@ document.getElementById('reload').addEventListener(
  'pointerdown',reload
 );
 
-// Visuale touch trascinando la parte destra dello schermo
+// Visuale touch
 
 let lookPointer=null;
-let lastLookX=0;
-let lastLookY=0;
+let lookX=0,lookY=0;
 
 renderer.domElement.addEventListener('pointerdown',e=>{
 
  if(e.clientX<innerWidth*.42)return;
 
  lookPointer=e.pointerId;
-
- lastLookX=e.clientX;
- lastLookY=e.clientY;
+ lookX=e.clientX;
+ lookY=e.clientY;
 
  renderer.domElement.setPointerCapture(e.pointerId);
 
@@ -1265,27 +1241,23 @@ renderer.domElement.addEventListener('pointermove',e=>{
 
  if(lookPointer!==e.pointerId)return;
 
- const dx=e.clientX-lastLookX;
- const dy=e.clientY-lastLookY;
+ const dx=e.clientX-lookX;
+ const dy=e.clientY-lookY;
 
- lastLookX=e.clientX;
- lastLookY=e.clientY;
+ lookX=e.clientX;
+ lookY=e.clientY;
 
- player.yaw-=dx*.004;
- player.pitch-=dy*.004;
+ player.yaw-=dx*.0035;
+ player.pitch-=dy*.0035;
 
 });
 
-function endLook(){
- lookPointer=null;
-}
+renderer.domElement.addEventListener('pointerup',()=>lookPointer=null);
+renderer.domElement.addEventListener('pointercancel',()=>lookPointer=null);
 
-renderer.domElement.addEventListener('pointerup',endLook);
-renderer.domElement.addEventListener('pointercancel',endLook);
-
-// ==================================================
-// 21 - TASTIERA
-// ==================================================
+// =====================================================
+// 23 - TASTIERA
+// =====================================================
 
 const keys={};
 
@@ -1293,8 +1265,8 @@ window.addEventListener('keydown',e=>{
 
  keys[e.code]=true;
 
- if(e.code==='Space')jump();
- if(e.code==='KeyR')reload();
+ if(e.code==='Space'&&!e.repeat)jump();
+ if(e.code==='KeyR'&&!e.repeat)reload();
 
 });
 
@@ -1302,15 +1274,16 @@ window.addEventListener('keyup',e=>{
  keys[e.code]=false;
 });
 
-// ==================================================
-// 22 - MOVIMENTO E MIRA
-// ==================================================
+// =====================================================
+// 24 - MOVIMENTO
+// =====================================================
 
 let footTimer=0;
 
 function gameControls(dt){
 
  let mx=0,mz=0;
+ let sprint=false;
 
  if(gamepad){
 
@@ -1318,48 +1291,35 @@ function gameControls(dt){
 
   if(g){
 
-   const lx=g.axes[0]||0;
-   const ly=g.axes[1]||0;
-   const rx=g.axes[2]||0;
-   const ry=g.axes[3]||0;
+   mx=deadzone(g.axes[0]||0);
+   mz=deadzone(g.axes[1]||0);
 
-   if(Math.abs(lx)>.15)mx=lx;
-   if(Math.abs(ly)>.15)mz=ly;
+   const rx=deadzone(g.axes[2]||0);
+   const ry=deadzone(g.axes[3]||0);
 
-   player.yaw-=rx*dt*2.6;
-   player.pitch-=ry*dt*2.6;
+   // Mira: soltanto quando lo stick viene mosso.
+   // Nessuna oscillazione autonoma.
 
-   // R2 FUOCO
+   const sensitivity=trigger(g,6)?.9:2.7;
 
-   if(
-    trigger(g,7)&&
-    performance.now()-lastShotTime>190
-   ){
+   player.yaw-=rx*dt*sensitivity;
+   player.pitch-=ry*dt*sensitivity;
+
+   player.aiming=trigger(g,6);
+
+   if(trigger(g,7)&&performance.now()-lastControllerShot>190){
 
     shoot();
-    lastShotTime=performance.now();
+    lastControllerShot=performance.now();
 
    }
 
-   // L2 MIRA
+   if(pressed(g,0)&&!oldButtons[0])jump();
+   if(pressed(g,2)&&!oldButtons[2])reload();
 
-   player.aiming=trigger(g,6)||touchAim;
+   player.crouching=pressed(g,1);
 
-   // X SALTO
-
-   if(pressed(g,0)&&!oldButtons[0]){
-    jump();
-   }
-
-   // QUADRATO RICARICA
-
-   if(pressed(g,2)&&!oldButtons[2]){
-    reload();
-   }
-
-   // L3 CORSA
-
-   player.speed=pressed(g,10)?8:5;
+   sprint=pressed(g,10);
 
    oldButtons=g.buttons.map(b=>b.pressed);
 
@@ -1370,35 +1330,30 @@ function gameControls(dt){
   mx=(keys.KeyD?1:0)-(keys.KeyA?1:0);
   mz=(keys.KeyS?1:0)-(keys.KeyW?1:0);
 
-  player.speed=keys.ShiftLeft||touchSprint?8:5;
+  sprint=keys.ShiftLeft||touchSprint;
 
   player.aiming=touchAim;
+  player.crouching=keys.ControlLeft||touchCrouch;
 
-  if(touchFire&&performance.now()-lastShotTime>190){
+  mx+=touchX;
+  mz+=touchY;
+
+  if(touchFire&&performance.now()-lastControllerShot>190){
 
    shoot();
-   lastShotTime=performance.now();
+   lastControllerShot=performance.now();
 
   }
 
  }
 
- if(!gamepad){
-
-  mx+=touchMoveX;
-  mz+=touchMoveY;
-
-  if(keys.Space&&player.grounded)jump();
-
- }
-
  player.aiming=player.aiming||touchAim;
 
- player.pitch=THREE.MathUtils.clamp(
-  player.pitch,-1.3,1.3
- );
+ player.pitch=THREE.MathUtils.clamp(player.pitch,-1.35,1.35);
 
  camera.rotation.set(player.pitch,player.yaw,0);
+
+ // Accelerazione
 
  const forward=new THREE.Vector3(
   -Math.sin(player.yaw),0,-Math.cos(player.yaw)
@@ -1408,38 +1363,52 @@ function gameControls(dt){
   Math.cos(player.yaw),0,-Math.sin(player.yaw)
  );
 
- const movement=new THREE.Vector3();
+ const move=new THREE.Vector3();
 
- movement.addScaledVector(forward,-mz);
- movement.addScaledVector(right,mx);
+ move.addScaledVector(forward,-mz);
+ move.addScaledVector(right,mx);
 
- if(movement.length()>1)movement.normalize();
+ if(move.length()>1)move.normalize();
 
- const nx=camera.position.x+
-  movement.x*player.speed*dt;
+ const maxSpeed=player.crouching?2.5:(sprint?11:7.5);
 
- const nz=camera.position.z+
-  movement.z*player.speed*dt;
+ move.multiplyScalar(maxSpeed);
+
+ const acceleration=move.length()>0?25:32;
+
+ player.velocity.x=THREE.MathUtils.damp(
+  player.velocity.x,move.x,acceleration,dt
+ );
+
+ player.velocity.z=THREE.MathUtils.damp(
+  player.velocity.z,move.z,acceleration,dt
+ );
 
  const feet=player.groundLevel+player.vertical;
 
+ const nx=camera.position.x+player.velocity.x*dt;
+ const nz=camera.position.z+player.velocity.z*dt;
+
  if(!blocked(nx,camera.position.z,feet)){
   camera.position.x=nx;
+ }else{
+  player.velocity.x=0;
  }
 
  if(!blocked(camera.position.x,nz,feet)){
   camera.position.z=nz;
+ }else{
+  player.velocity.z=0;
  }
 
- if(movement.length()>.1&&player.grounded){
+ if(move.length()>.5&&player.grounded){
 
   footTimer-=dt;
 
   if(footTimer<=0){
 
    footSound();
-
-   footTimer=player.speed>6?.28:.43;
+   footTimer=sprint?.27:.42;
 
   }
 
@@ -1447,40 +1416,39 @@ function gameControls(dt){
 
 }
 
-// ==================================================
-// 23 - ANIMAZIONE ARMA E MIRA
-// ==================================================
+// =====================================================
+// 25 - ANIMAZIONE ARMA
+// =====================================================
 
 function updateWeapon(dt){
 
  const targetFov=player.aiming?46:72;
 
- camera.fov=THREE.MathUtils.lerp(
-  camera.fov,targetFov,1-Math.exp(-12*dt)
+ camera.fov=THREE.MathUtils.damp(
+  camera.fov,targetFov,12,dt
  );
 
  camera.updateProjectionMatrix();
 
- gun.position.x=THREE.MathUtils.lerp(
-  gun.position.x,player.aiming?.08:.35,
-  1-Math.exp(-12*dt)
+ player.recoil=THREE.MathUtils.damp(
+  player.recoil,0,13,dt
  );
 
- gun.position.y=THREE.MathUtils.lerp(
-  gun.position.y,-.3,
-  1-Math.exp(-12*dt)
+ gun.position.x=THREE.MathUtils.damp(
+  gun.position.x,player.aiming?.08:.35,12,dt
  );
 
- gun.position.z=THREE.MathUtils.lerp(
-  gun.position.z,-.55,
-  1-Math.exp(-15*dt)
+ gun.position.y=THREE.MathUtils.damp(
+  gun.position.y,player.crouching?-.4:-.3,12,dt
  );
+
+ gun.position.z=-.55-player.recoil;
 
 }
 
-// ==================================================
-// 24 - AI ZOMBIE
-// ==================================================
+// =====================================================
+// 26 - AI ZOMBIE
+// =====================================================
 
 function updateZombies(dt){
 
@@ -1494,10 +1462,10 @@ function updateZombies(dt){
 
   const distance=direction.length();
 
-  z.phase+=dt*7;
+  z.phase+=dt*8;
   z.growl-=dt;
 
-  if(z.growl<=0&&distance<25){
+  if(z.growl<=0&&distance<30){
 
    zombieSound();
    z.growl=5+Math.random()*6;
@@ -1520,8 +1488,8 @@ function updateZombies(dt){
 
    z.group.lookAt(camera.position.x,0,camera.position.z);
 
-   z.leftLeg.rotation.x=Math.sin(z.phase)*.75;
-   z.rightLeg.rotation.x=Math.sin(z.phase+Math.PI)*.75;
+   z.leftLeg.rotation.x=Math.sin(z.phase)*.8;
+   z.rightLeg.rotation.x=Math.sin(z.phase+Math.PI)*.8;
 
    z.leftArm.rotation.x=-1+Math.sin(z.phase)*.4;
    z.rightArm.rotation.x=-1+Math.sin(z.phase+Math.PI)*.4;
@@ -1530,7 +1498,7 @@ function updateZombies(dt){
 
   }else{
 
-   z.leftArm.rotation.x=-1.6;
+   z.leftArm.rotation.x=-1.7;
    z.rightArm.rotation.x=-1.8;
 
    z.attack-=dt;
@@ -1541,6 +1509,8 @@ function updateZombies(dt){
     z.attack=1.2;
 
     updateHUD();
+
+    tone(70,.2,'sawtooth',.2);
 
     if(player.health<=0){
 
@@ -1558,49 +1528,72 @@ function updateZombies(dt){
 
 }
 
-// ==================================================
-// 25 - ONDATE
-// ==================================================
+// =====================================================
+// 27 - ONDATE
+// =====================================================
 
 let wave=1;
-let waveSpawned=0;
-let waveTotal=5;
+let spawned=0;
+let total=5;
 let spawnTimer=1;
 
 function nextWave(){
 
  wave++;
-
- waveSpawned=0;
- waveTotal=5+wave*2;
+ spawned=0;
+ total=5+wave*2;
 
  document.getElementById('wave').textContent=wave;
+ document.getElementById('message').textContent='ONDATA '+wave;
 
- document.getElementById('message').textContent=
-  'ONDATA '+wave;
+ player.reserve+=24;
 
  setTimeout(()=>{
   document.getElementById('message').textContent='';
- },2200);
+ },2500);
 
 }
 
-// ==================================================
-// 26 - GAME OVER
-// ==================================================
+// =====================================================
+// 28 - GAME OVER
+// =====================================================
 
 function gameOver(){
 
  player.dead=true;
 
- document.getElementById('message').textContent=
-  'GAME OVER';
+ document.getElementById('message').textContent='GAME OVER';
+
+ document.getElementById('status').textContent='SEI CADUTO';
 
 }
 
-// ==================================================
-// 27 - AVVIO
-// ==================================================
+// =====================================================
+// 29 - ANIMAZIONI AMBIENTALI
+// =====================================================
+
+let ambientTime=0;
+
+function updateEnvironment(dt){
+
+ ambientTime+=dt;
+
+ for(const f of fires){
+
+  const flicker=1+Math.sin(ambientTime*12+f.phase)*.3;
+
+  f.light.intensity=30*flicker;
+  f.flame.scale.y=.8+Math.random()*.5;
+
+ }
+
+ updateRain(dt);
+
+}
+
+// =====================================================
+// 30 - AVVIO
+// =====================================================
 
 let running=false;
 let previous=performance.now();
@@ -1614,7 +1607,6 @@ document.getElementById('play').addEventListener('click',()=>{
  }
 
  document.getElementById('start').style.display='none';
-
  document.getElementById('touch').style.display='block';
 
  running=true;
@@ -1622,43 +1614,41 @@ document.getElementById('play').addEventListener('click',()=>{
 
 });
 
-// ==================================================
-// 28 - CICLO DI GIOCO
-// ==================================================
+// =====================================================
+// 31 - CICLO PRINCIPALE
+// =====================================================
 
 function animate(now){
 
  requestAnimationFrame(animate);
 
- const dt=Math.min((now-previous)/1000,.05);
-
+ const dt=Math.min((now-previous)/1000,.04);
  previous=now;
 
- if(running&&!player.dead){
+ if(running){
 
-  gameControls(dt);
+  updateEnvironment(dt);
 
-  updateJump(dt);
+  if(!player.dead){
 
-  updateWeapon(dt);
+   gameControls(dt);
+   updateJump(dt);
+   updateWeapon(dt);
+   updateZombies(dt);
 
-  updateZombies(dt);
+   spawnTimer-=dt;
 
-  spawnTimer-=dt;
+   if(spawnTimer<=0&&spawned<total){
 
-  if(spawnTimer<=0&&waveSpawned<waveTotal){
+    spawnZombie();
+    spawned++;
+    spawnTimer=2.2;
 
-   spawnZombie();
+   }
 
-   waveSpawned++;
-
-   spawnTimer=2;
-
-  }
-
-  if(waveSpawned>=waveTotal&&zombies.length===0){
-
-   nextWave();
+   if(spawned>=total&&zombies.length===0){
+    nextWave();
+   }
 
   }
 
@@ -1670,9 +1660,9 @@ function animate(now){
 
 requestAnimationFrame(animate);
 
-// ==================================================
-// 29 - RIDIMENSIONAMENTO
-// ==================================================
+// =====================================================
+// 32 - RIDIMENSIONAMENTO
+// =====================================================
 
 window.addEventListener('resize',()=>{
 

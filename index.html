@@ -99,6 +99,30 @@ canvas{display:block}
  border-radius:50%;background:#a9c5d477;border:1px solid #fff9
 }
 @media(pointer:coarse){#touchControls{display:block}}
+#progressBox{
+ width:100%;
+ max-width:300px;
+ height:12px;
+ margin:14px auto 0;
+ background:#101820;
+ border:1px solid #425563;
+ border-radius:20px;
+ overflow:hidden;
+}
+#progressBar{
+ width:0%;
+ height:100%;
+ background:linear-gradient(90deg,#087da5,#00e5ff);
+ box-shadow:0 0 12px #00cfff;
+ transition:width .3s ease;
+}
+#progressPercent{
+ margin-top:7px;
+ color:#00dfff;
+ font-weight:bold;
+ font-size:14px;
+ letter-spacing:2px;
+}
 </style>
 </head>
 
@@ -113,7 +137,11 @@ canvas{display:block}
    Sopravvivi alle ondate e scopri cosa si nasconde nella zona morta.
   </div>
   <button id="startBtn">ENTRA NELLA ZONA</button>
-  <div id="loading">In attesa del sistema...</div>
+  <div id="loading">IN ATTESA DEL SISTEMA...</div>
+<div id="progressBox">
+ <div id="progressBar"></div>
+</div>
+<div id="progressPercent">0%</div>
  </div>
 </div>
 
@@ -1271,19 +1299,28 @@ function animate(){
 /* =====================================================
    28. AVVIO PARTITA
 ===================================================== */
-async function startGame(){
+function setLoading(percent,text){
+ const bar=document.getElementById("progressBar");
+ const label=document.getElementById("progressPercent");
+
+ bar.style.width=percent+"%";
+ label.textContent=percent+"%";
+ ui.loading.textContent=text;
+}
+ async function startGame(){
  if(gameStarted)return;
 
  gameStarted=true;
  ui.startBtn.disabled=true;
- ui.loading.textContent="Caricamento ambiente 3D...";
+ setLoading(5,"AVVIO DEL MOTORE...");
  ui.startBtn.textContent="CARICAMENTO...";
 
  try{
   await ensureThree();
 
-  ui.loading.textContent="Costruzione della città...";
-  init3D();
+  setLoading(25,"CARICAMENTO GRAFICA 3D...");
+init3D();
+setLoading(75,"GENERAZIONE DELLA CITTÀ...");
 
   state.health=100;
   state.ammo=12;
@@ -1305,7 +1342,7 @@ async function startGame(){
   camera.position.set(0,CONFIG.playerHeight,8);
   camera.rotation.set(0,0,0);
 
-  ui.start.style.display="none";
+  setLoading(100,"AMBIENTE PRONTO!");
   ui.status.textContent="SOPRAVVIVI";
   updateHUD();
 

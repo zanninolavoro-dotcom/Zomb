@@ -1369,7 +1369,12 @@ setLoading(75,"GENERAZIONE DELLA CITTÀ...");
 /* =====================================================
    29. COLLEGAMENTO PULSANTE DI AVVIO
 ===================================================== */
-ui.startBtn.addEventListener("click",startGame);
+ui.startBtn.addEventListener("click",()=>{
+ ui.loading.textContent="PULSANTE RILEVATO...";
+ document.getElementById("progressPercent").textContent="1%";
+ document.getElementById("progressBar").style.width="1%";
+ startGame();
+});
 
 /* =====================================================
    30. FINE FILE

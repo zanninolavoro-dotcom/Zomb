@@ -136,7 +136,9 @@ canvas{display:block}
    Le strade sono invase.<br>
    Sopravvivi alle ondate e scopri cosa si nasconde nella zona morta.
   </div>
-  <button id="startBtn">ENTRA NELLA ZONA</button>
+  <button id="startBtn" onclick="avviaPrimordial()">
+  ENTRA NELLA ZONA
+  </button>
   <div id="loading">IN ATTESA DEL SISTEMA...</div>
 <div id="progressBox">
  <div id="progressBar"></div>
@@ -196,16 +198,28 @@ function loadThree(url){
 }
 
 async function ensureThree(){
- const urls=[
-  "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.min.js",
-  "https://unpkg.com/three@0.170.0/build/three.min.js"
- ];
- let lastError=null;
- for(const url of urls){
-  try{return await loadThree(url)}
-  catch(e){lastError=e}
- }
- throw lastError||new Error("Impossibile caricare Three.js");
+  if(THREE) return THREE;
+
+  const sources = [
+    "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "https://unpkg.com/three@0.170.0/build/three.module.js"
+  ];
+
+  let lastError = null;
+
+  for(const url of sources){
+    try{
+      THREE = await import(url);
+      return THREE;
+    }catch(error){
+      lastError = error;
+    }
+  }
+
+  throw new Error(
+    "Impossibile caricare il motore 3D: " +
+    (lastError?.message || "connessione non disponibile")
+  );
 }
 
 /* =====================================================
@@ -1372,15 +1386,39 @@ setLoading(75,"GENERAZIONE DELLA CITTÀ...");
 
 console.log("PRIMORDIAL: SCRIPT CARICATO");
 
-ui.startBtn.addEventListener("click",()=>{
- ui.loading.textContent="PULSANTE RILEVATO!";
- document.getElementById("progressPercent").textContent="1%";
- document.getElementById("progressBar").style.width="1%";
+window.avviaPrimordial = async function(){
 
- console.log("PRIMORDIAL: CLICK RILEVATO");
+  const btn = document.getElementById("startBtn");
+  const loading = document.getElementById("loading");
 
- startGame();
-});
+  if(btn){
+    btn.textContent = "INIZIALIZZAZIONE...";
+    btn.disabled = true;
+  }
+
+  if(loading){
+    loading.textContent = "AVVIO DEL SISTEMA 3D...";
+  }
+
+  try{
+    await startGame();
+
+  }catch(error){
+    console.error("ERRORE AVVIO:",error);
+
+    if(loading){
+      loading.textContent =
+        "ERRORE: " + error.message;
+    }
+
+    if(btn){
+      btn.textContent = "RIPROVA";
+      btn.disabled = false;
+    }
+
+    alert("Errore di avvio: " + error.message);
+  }
+};
 
 /* =====================================================
    30. FINE FILE
